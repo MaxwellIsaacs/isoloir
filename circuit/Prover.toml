@@ -1,0 +1,7 @@
+secret = "42"
+leaf_index = "0"
+merkle_path = ["0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0"]
+voter_root = "0x1167708f22190e6e8fe27e7a3dd2e3038e35510cf339cf4cd92afa6f812a915d"
+election_id = "1"
+nullifier = "0x0566778e4d7b1598a25917e80010983b33d7ca668d6ae24d7f0c2b2c50a9dd9e"
+choice_index = "0"

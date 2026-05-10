@@ -1,0 +1,8 @@
+/target
+GAMEPLAN.org
+node_modules/
+target/
+circuit/target/
+.DS_Store
+*.db
+*.db-journal

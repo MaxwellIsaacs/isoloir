@@ -1,0 +1,22 @@
+export function hexToBytes(hex: string): Uint8Array {
+  const clean = hex.startsWith('0x') ? hex.slice(2) : hex
+  if (clean.length % 2 !== 0) throw new Error('hex length must be even')
+  const bytes = new Uint8Array(clean.length / 2)
+  for (let i = 0; i < clean.length; i += 2) {
+    bytes[i / 2] = parseInt(clean.slice(i, i + 2), 16)
+  }
+  return bytes
+}
+
+export function bytesToHex(bytes: Uint8Array): string {
+  return Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+export function bytesToField(bytes: Uint8Array): string {
+  return '0x' + bytesToHex(bytes)
+}
+
+export function shortHex(hex: string, head = 6, tail = 4): string {
+  if (hex.length <= head + tail + 1) return hex
+  return `${hex.slice(0, head)}…${hex.slice(-tail)}`
+}

@@ -1,0 +1,61 @@
+:root {
+  /* palette */
+  --bone: #f1ecdf;
+  --bone-2: #e7e0cd;
+  --ink: #141211;
+  --ink-2: #2a2623;
+  --seal: #b53c2b;
+  --seal-2: #8a2c1f;
+  --sulfur: #e6c544;
+  --ash: #8c8576;
+  --ash-2: #b8b0a0;
+  --void: #0a0908;
+  --void-2: #1a1714;
+
+  /* surfaces */
+  --surface: var(--bone);
+  --surface-alt: #ece5d3;
+  --text: var(--ink);
+  --text-muted: var(--ash);
+  --rule: rgba(20, 18, 17, 0.18);
+  --rule-strong: rgba(20, 18, 17, 0.45);
+
+  /* type */
+  --display: 'Instrument Serif', 'Times New Roman', serif;
+  --ui: 'Inter', -apple-system, system-ui, sans-serif;
+  --mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+
+  /* fluid scale */
+  --fs-eyebrow: 11px;
+  --fs-body: 15px;
+  --fs-lede: clamp(18px, 1.2vw, 22px);
+  --fs-h3: clamp(22px, 1.8vw, 30px);
+  --fs-h2: clamp(36px, 4vw, 58px);
+  --fs-h1: clamp(56px, 9vw, 148px);
+  --fs-mega: clamp(80px, 14vw, 220px);
+
+  /* rhythm */
+  --gutter: clamp(20px, 4vw, 56px);
+  --pad-page: clamp(24px, 5vw, 80px);
+  --stack-xs: 8px;
+  --stack-sm: 16px;
+  --stack-md: 28px;
+  --stack-lg: 56px;
+  --stack-xl: 112px;
+
+  /* motion */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur-sm: 180ms;
+  --dur-md: 420ms;
+  --dur-lg: 900ms;
+}
+
+.void-scope {
+  --surface: var(--void);
+  --surface-alt: var(--void-2);
+  --text: var(--bone);
+  --text-muted: var(--ash-2);
+  --rule: rgba(241, 236, 223, 0.18);
+  --rule-strong: rgba(241, 236, 223, 0.45);
+  color-scheme: dark;
+}
