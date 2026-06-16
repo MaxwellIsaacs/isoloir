@@ -1,0 +1,39 @@
+# VoterChain / Sealed — Caddy reverse proxy.
+#
+# Caddy auto-provisions a Let's Encrypt TLS cert for this domain (port 80/443
+# must be open and DNS must point here). It serves the built frontend and the
+# circuit artifact as static files, and proxies /api to the Rust host on
+# loopback.
+#
+# Install Caddy: https://caddyserver.com/docs/install
+# Run:           sudo caddy run --config /etc/caddy/Caddyfile
+# (or use the caddy.service that ships with the package)
+
+sealed.maxisaacs.com {
+	encode gzip zstd
+
+	# API → Rust host on loopback. Strip any COOP/COEP the backend might set so
+	# bb.js (inlined-WASM) proving keeps working in the browser.
+	handle /api/* {
+		reverse_proxy 127.0.0.1:3000 {
+			header_down -Cross-Origin-Embedder-Policy
+			header_down -Cross-Origin-Opener-Policy
+		}
+	}
+
+	# Everything else is the static SPA. The circuit artifact lives under
+	# /circuit/ inside the build output (web/public/circuit → dist/circuit).
+	handle {
+		root * /var/www/sealed
+		try_files {path} /index.html
+		file_server
+	}
+
+	# Long-cache the immutable, content-hashed assets Vite emits.
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	# The circuit JSON is large and changes only on redeploy — cache briefly.
+	@circuit path /circuit/*
+	header @circuit Cache-Control "public, max-age=3600"
+}

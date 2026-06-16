@@ -16,3 +16,11 @@ pub fn NOT_FOUND() -> ApiError { ApiError(StatusCode::NOT_FOUND, "election not f
 pub fn UNAUTHORIZED() -> ApiError { ApiError(StatusCode::UNAUTHORIZED, "invalid admin token") }
 pub const CONFLICT: fn(&'static str) -> ApiError = |msg| ApiError(StatusCode::CONFLICT, msg);
 pub const UNPROCESSABLE: fn(&'static str) -> ApiError = |msg| ApiError(StatusCode::UNPROCESSABLE_ENTITY, msg);
+
+/// Map a storage error to a 500, logging the detail (which is not exposed to
+/// the client).
+#[allow(non_snake_case)]
+pub fn DB_ERROR(e: sqlx::Error) -> ApiError {
+    eprintln!("database error: {e}");
+    ApiError(StatusCode::INTERNAL_SERVER_ERROR, "storage error")
+}

@@ -3,6 +3,14 @@ GAMEPLAN.org
 node_modules/
 target/
 circuit/target/
+circuit/proofs/
 .DS_Store
 *.db
 *.db-journal
+
+# Local Claude Code config (machine-specific)
+.claude/
+
+# Build artifacts
+*.tsbuildinfo
+web/dist/

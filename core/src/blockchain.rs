@@ -14,6 +14,24 @@ impl ElectionState {
     pub fn is_registration(&self) -> bool { matches!(self, ElectionState::Registration) }
     pub fn is_voting(&self) -> bool { matches!(self, ElectionState::Voting) }
     pub fn is_closed(&self) -> bool { matches!(self, ElectionState::Closed) }
+
+    /// Canonical string form used by the persistence layer.
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            ElectionState::Registration => "registration",
+            ElectionState::Voting => "voting",
+            ElectionState::Closed => "closed",
+        }
+    }
+
+    pub fn from_str(s: &str) -> Option<Self> {
+        match s {
+            "registration" => Some(ElectionState::Registration),
+            "voting" => Some(ElectionState::Voting),
+            "closed" => Some(ElectionState::Closed),
+            _ => None,
+        }
+    }
 }
 
 pub struct Election {
@@ -39,6 +57,60 @@ impl Election {
             nullifiers: HashSet::new(),
             pending: vec![],
         }
+    }
+
+    /// Rehydrate an election from persisted storage. `committed_blocks` are the
+    /// real blocks (index ≥ 1) in order; genesis is reconstructed here. The
+    /// nullifier set is rebuilt from every vote across committed blocks and
+    /// pending — nullifiers are never stored, they are always derivable.
+    pub fn from_persisted(
+        id: [u8; 32],
+        question: String,
+        options: Vec<String>,
+        voter_root: Option<[u8; 32]>,
+        state: ElectionState,
+        committed_blocks: Vec<Block>,
+        pending: Vec<ProvenVote>,
+    ) -> Self {
+        let mut chain = Vec::with_capacity(committed_blocks.len() + 1);
+        chain.push(Block::genesis());
+        chain.extend(committed_blocks);
+
+        let mut nullifiers = HashSet::new();
+        for block in &chain {
+            for vote in &block.votes {
+                nullifiers.insert(vote.nullifier);
+            }
+        }
+        for vote in &pending {
+            nullifiers.insert(vote.nullifier);
+        }
+
+        Election {
+            id,
+            question,
+            options,
+            voter_root,
+            state,
+            chain,
+            nullifiers,
+            pending,
+        }
+    }
+
+    /// Read-only access to the committed chain (including genesis at index 0).
+    pub fn chain(&self) -> &[Block] {
+        &self.chain
+    }
+
+    /// Read-only access to votes accepted but not yet sealed into a block.
+    pub fn pending(&self) -> &[ProvenVote] {
+        &self.pending
+    }
+
+    /// The most recently committed block (genesis if none committed yet).
+    pub fn last_block(&self) -> &Block {
+        self.chain.last().unwrap()
     }
 
     /// Finalise registration: set the canonical voter Merkle root and open voting.

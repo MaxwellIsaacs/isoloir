@@ -34,6 +34,19 @@ impl Block {
         b
     }
 
+    /// Rehydrate a block from persisted fields, preserving its original
+    /// `timestamp` and `hash` rather than recomputing them (unlike `new`,
+    /// which stamps the current time).
+    pub fn from_parts(
+        index: u64,
+        timestamp: u64,
+        votes: Vec<ProvenVote>,
+        previous_hash: [u8; 32],
+        hash: [u8; 32],
+    ) -> Self {
+        Block { index, timestamp, votes, previous_hash, hash }
+    }
+
     pub fn compute_hash(&self) -> [u8; 32] {
         let mut h = Sha256::new();
         h.update(self.index.to_le_bytes());

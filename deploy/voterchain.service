@@ -1,0 +1,33 @@
+[Unit]
+Description=VoterChain / Sealed API host
+After=network.target
+# bb must be installed; the service refuses to be useful without it.
+Documentation=https://sealed.maxisaacs.com
+
+[Service]
+Type=simple
+User=voterchain
+Group=voterchain
+WorkingDirectory=/opt/voterchain
+
+# Binary and circuit artifact (server-side, read by the verifier).
+ExecStart=/opt/voterchain/voter-chain-host
+Environment=BIND_ADDR=127.0.0.1:3000
+Environment=CIRCUIT_PATH=/opt/voterchain/circuit/voter_chain_circuit.json
+Environment=DATABASE_URL=sqlite:///var/lib/voterchain/voterchain.db?mode=rwc
+# bb lives in the voterchain user's home; make sure HOME is set so bb.rs finds
+# ~/.bb/bb when it isn't on PATH.
+Environment=HOME=/opt/voterchain
+
+Restart=on-failure
+RestartSec=2
+
+# Hardening — the process only needs to read /opt/voterchain and write the DB dir.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/voterchain
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

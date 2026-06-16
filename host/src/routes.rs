@@ -17,7 +17,7 @@ use voter_chain_core::{
 };
 
 use crate::{
-    error::{ApiError, BAD_REQUEST, CONFLICT, NOT_FOUND, UNAUTHORIZED, UNPROCESSABLE},
+    error::{ApiError, BAD_REQUEST, CONFLICT, DB_ERROR, NOT_FOUND, UNAUTHORIZED, UNPROCESSABLE},
     pedersen::build_merkle_tree,
     state::{AppState, ElectionRecord},
     verifier::{verify_vote_proof, VotePublicInputs},
@@ -73,6 +73,15 @@ fn generate_passphrase() -> String {
     format!("{}-{}-{}", pick(&mut rng), pick(&mut rng), pick(&mut rng))
 }
 
+/// Decode a hex election-id path parameter into 32 raw bytes.
+fn decode_id(id: &str) -> Result<[u8; 32], ApiError> {
+    let bytes = hex::decode(id).map_err(|_| BAD_REQUEST("invalid election id"))?;
+    let arr: [u8; 32] = bytes
+        .try_into()
+        .map_err(|_| BAD_REQUEST("election id must be 32 bytes"))?;
+    Ok(arr)
+}
+
 async fn create_election(
     State(state): State<Arc<AppState>>,
     Json(req): Json<CreateElectionRequest>,
@@ -103,6 +112,21 @@ async fn create_election(
         .map(|s| s.trim().to_lowercase())
         .filter(|s| !s.is_empty())
         .unwrap_or_else(generate_passphrase);
+
+    // Persist before exposing the election in memory, so a registration can
+    // never reference an election row that isn't durable yet.
+    state
+        .store
+        .insert_election(
+            &election_id_bytes,
+            &req.question,
+            &req.options,
+            &passphrase,
+            req.voter_count,
+            &admin_token,
+        )
+        .await
+        .map_err(DB_ERROR)?;
 
     let record = ElectionRecord {
         election,
@@ -171,21 +195,6 @@ async fn register_voter(
     Path(id): Path<String>,
     Json(req): Json<RegisterRequest>,
 ) -> Result<Json<Value>, ApiError> {
-    let mut elections = state.elections.lock().unwrap();
-    let rec = elections.get_mut(&id).ok_or_else(NOT_FOUND)?;
-
-    if !rec.is_registration() {
-        return Err(CONFLICT("registration is closed"));
-    }
-
-    let submitted = req.passphrase.trim().to_lowercase();
-    if submitted != rec.passphrase {
-        return Err(BAD_REQUEST("passphrase is wrong"));
-    }
-    if (rec.commitments.len() as u32) >= rec.max_voters {
-        return Err(CONFLICT("election is full — all slots taken"));
-    }
-
     let commitment_bytes = hex::decode(&req.commitment)
         .map_err(|_| BAD_REQUEST("commitment must be hex-encoded"))?;
     if commitment_bytes.len() != 32 {
@@ -194,8 +203,35 @@ async fn register_voter(
     let mut commitment = [0u8; 32];
     commitment.copy_from_slice(&commitment_bytes);
 
-    let leaf_index = rec.commitments.len() as u32;
-    rec.commitments.push(commitment);
+    // Validate and reserve the leaf index under the lock, then release it
+    // before the async store write (std MutexGuard is not Send).
+    let leaf_index = {
+        let mut elections = state.elections.lock().unwrap();
+        let rec = elections.get_mut(&id).ok_or_else(NOT_FOUND)?;
+
+        if !rec.is_registration() {
+            return Err(CONFLICT("registration is closed"));
+        }
+        let submitted = req.passphrase.trim().to_lowercase();
+        if submitted != rec.passphrase {
+            return Err(BAD_REQUEST("passphrase is wrong"));
+        }
+        if (rec.commitments.len() as u32) >= rec.max_voters {
+            return Err(CONFLICT("election is full — all slots taken"));
+        }
+
+        let leaf_index = rec.commitments.len() as u32;
+        rec.commitments.push(commitment);
+        leaf_index
+    };
+
+    // Election id is the hex path param decoded back to bytes.
+    let id_bytes = decode_id(&id)?;
+    state
+        .store
+        .insert_commitment(&id_bytes, leaf_index, &commitment)
+        .await
+        .map_err(DB_ERROR)?;
 
     Ok(Json(json!({
         "leaf_index": leaf_index,
@@ -246,28 +282,38 @@ async fn open_voting(
     Path(id): Path<String>,
     Json(req): Json<AdminRequest>,
 ) -> Result<Json<Value>, ApiError> {
-    let mut elections = state.elections.lock().unwrap();
-    let rec = elections.get_mut(&id).ok_or_else(NOT_FOUND)?;
+    let (voter_root, registered_voters) = {
+        let mut elections = state.elections.lock().unwrap();
+        let rec = elections.get_mut(&id).ok_or_else(NOT_FOUND)?;
 
-    if rec.admin_token != req.admin_token {
-        return Err(UNAUTHORIZED());
-    }
-    if !rec.is_registration() {
-        return Err(CONFLICT("election is not in the registration phase"));
-    }
-    if rec.commitments.is_empty() {
-        return Err(BAD_REQUEST("no voters registered — cannot open voting"));
-    }
+        if rec.admin_token != req.admin_token {
+            return Err(UNAUTHORIZED());
+        }
+        if !rec.is_registration() {
+            return Err(CONFLICT("election is not in the registration phase"));
+        }
+        if rec.commitments.is_empty() {
+            return Err(BAD_REQUEST("no voters registered — cannot open voting"));
+        }
 
-    let tree = build_merkle_tree(&rec.commitments)
-        .map_err(|e| { eprintln!("merkle tree error: {e}"); ApiError(StatusCode::INTERNAL_SERVER_ERROR, "failed to build voter tree") })?;
-    let voter_root = tree.root();
-    rec.tree = Some(tree);
-    rec.election.open_voting(voter_root);
+        let tree = build_merkle_tree(&rec.commitments)
+            .map_err(|e| { eprintln!("merkle tree error: {e}"); ApiError(StatusCode::INTERNAL_SERVER_ERROR, "failed to build voter tree") })?;
+        let voter_root = tree.root();
+        rec.tree = Some(tree);
+        rec.election.open_voting(voter_root);
+        (voter_root, rec.commitments.len())
+    };
+
+    let id_bytes = decode_id(&id)?;
+    state
+        .store
+        .set_voting(&id_bytes, &voter_root)
+        .await
+        .map_err(DB_ERROR)?;
 
     Ok(Json(json!({
         "voter_root": hex::encode(voter_root),
-        "registered_voters": rec.commitments.len(),
+        "registered_voters": registered_voters,
         "message": "voting is now open"
     })))
 }
@@ -311,51 +357,72 @@ async fn submit_vote(
     let proof_bytes = hex::decode(&req.proof)
         .map_err(|_| BAD_REQUEST("proof must be hex"))?;
 
-    let mut elections = state.elections.lock().unwrap();
-    let rec = elections.get_mut(&id).ok_or_else(NOT_FOUND)?;
+    // Decode election_id for the public inputs (no lock needed).
+    let election_id = decode_id(&id)?;
 
-    if !rec.is_open() {
-        return Err(CONFLICT("election is not accepting votes"));
-    }
+    // Hold the lock for the synchronous verify + submit, then release it before
+    // the async store writes (std MutexGuard is not Send).
+    let (persisted_vote, sealed_block) = {
+        let mut elections = state.elections.lock().unwrap();
+        let rec = elections.get_mut(&id).ok_or_else(NOT_FOUND)?;
 
-    // Decode election_id for the public inputs.
-    let election_id_bytes = hex::decode(&id)
-        .map_err(|_| BAD_REQUEST("invalid election id"))?;
-    let mut election_id = [0u8; 32];
-    election_id.copy_from_slice(&election_id_bytes);
+        if !rec.is_open() {
+            return Err(CONFLICT("election is not accepting votes"));
+        }
 
-    // Verify the ZK proof.
-    let public_inputs = VotePublicInputs {
-        voter_root,
-        election_id,
-        nullifier,
-        choice_index: req.choice_index,
+        // Verify the ZK proof.
+        let public_inputs = VotePublicInputs {
+            voter_root,
+            election_id,
+            nullifier,
+            choice_index: req.choice_index,
+        };
+
+        let valid = verify_vote_proof(&state.circuit_path, &proof_bytes, &public_inputs)
+            .map_err(|e| {
+                eprintln!("verifier error: {e}");
+                ApiError(StatusCode::INTERNAL_SERVER_ERROR, "proof verification failed")
+            })?;
+
+        if !valid {
+            return Err(UNPROCESSABLE("proof is cryptographically invalid"));
+        }
+
+        // Submit to the election (checks nullifier uniqueness, root match, etc.).
+        let vote = ProvenVote {
+            election_id,
+            nullifier,
+            choice_index: req.choice_index,
+            voter_root,
+            proof: proof_bytes,
+        };
+
+        let persisted_vote = vote.clone();
+        rec.election.submit_vote(vote).map_err(CONFLICT)?;
+
+        // Seal a block every 10 pending votes (tunable).
+        let sealed_block = if rec.election.total_votes() % 10 == 0 {
+            rec.election.commit_block();
+            Some(rec.election.last_block().clone())
+        } else {
+            None
+        };
+        (persisted_vote, sealed_block)
     };
 
-    let valid = verify_vote_proof(&state.circuit_path, &proof_bytes, &public_inputs)
-        .map_err(|e| {
-            eprintln!("verifier error: {e}");
-            ApiError(StatusCode::INTERNAL_SERVER_ERROR, "proof verification failed")
-        })?;
-
-    if !valid {
-        return Err(UNPROCESSABLE("proof is cryptographically invalid"));
-    }
-
-    // Submit to the election (checks nullifier uniqueness, root match, etc.).
-    let vote = ProvenVote {
-        election_id,
-        nullifier,
-        choice_index: req.choice_index,
-        voter_root,
-        proof: proof_bytes,
-    };
-
-    rec.election.submit_vote(vote).map_err(CONFLICT)?;
-
-    // Seal a block every 10 pending votes (tunable).
-    if rec.election.total_votes() % 10 == 0 {
-        rec.election.commit_block();
+    // Write the vote first (as pending); if a block was just sealed, commit it,
+    // which stamps this vote with the block index.
+    state
+        .store
+        .insert_pending_vote(&election_id, &persisted_vote)
+        .await
+        .map_err(DB_ERROR)?;
+    if let Some(block) = sealed_block {
+        state
+            .store
+            .commit_block(&election_id, &block)
+            .await
+            .map_err(DB_ERROR)?;
     }
 
     Ok(Json(json!({ "accepted": true })))
@@ -420,24 +487,44 @@ async fn close_election(
     Path(id): Path<String>,
     Json(req): Json<AdminRequest>,
 ) -> Result<Json<Value>, ApiError> {
-    let mut elections = state.elections.lock().unwrap();
-    let rec = elections.get_mut(&id).ok_or_else(NOT_FOUND)?;
+    let (final_block, total_votes, chain_valid) = {
+        let mut elections = state.elections.lock().unwrap();
+        let rec = elections.get_mut(&id).ok_or_else(NOT_FOUND)?;
 
-    if rec.admin_token != req.admin_token {
-        return Err(UNAUTHORIZED());
-    }
-    if rec.is_registration() {
-        return Err(CONFLICT("election has not opened yet"));
-    }
-    if rec.is_closed() {
-        return Err(CONFLICT("election is already closed"));
-    }
+        if rec.admin_token != req.admin_token {
+            return Err(UNAUTHORIZED());
+        }
+        if rec.is_registration() {
+            return Err(CONFLICT("election has not opened yet"));
+        }
+        if rec.is_closed() {
+            return Err(CONFLICT("election is already closed"));
+        }
 
-    rec.election.close();
+        // A close() flushes any remaining pending votes into a final block.
+        let had_pending = !rec.election.pending().is_empty();
+        rec.election.close();
+        let final_block = if had_pending {
+            Some(rec.election.last_block().clone())
+        } else {
+            None
+        };
+        (final_block, rec.election.total_votes(), rec.election.verify_chain())
+    };
+
+    let id_bytes = decode_id(&id)?;
+    if let Some(block) = final_block {
+        state
+            .store
+            .commit_block(&id_bytes, &block)
+            .await
+            .map_err(DB_ERROR)?;
+    }
+    state.store.set_closed(&id_bytes).await.map_err(DB_ERROR)?;
 
     Ok(Json(json!({
         "message": "election closed",
-        "total_votes": rec.election.total_votes(),
-        "chain_valid": rec.election.verify_chain(),
+        "total_votes": total_votes,
+        "chain_valid": chain_valid,
     })))
 }
