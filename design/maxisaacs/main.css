@@ -1,0 +1,373 @@
+/* Vendors */
+@import '../../node_modules/locomotive-scroll/dist/locomotive-scroll';
+
+/* tailwind */
+@import './tailwind.css';
+
+/* utilities */
+@import './utilities.css';
+@import './typography.css';
+
+/* Global styles */
+:root {
+    --color-primary: var(--color-ink);
+    --color-secondary: var(--color-paper);
+}
+
+html {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-size: var(--text-body);
+    line-height: 1.5;
+}
+
+/* TEST: tiled background pattern */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image: url('/painting-wallpaper.jpeg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.16;
+    pointer-events: none;
+}
+
+::selection {
+    background-color: var(--color-accent);
+    color: var(--color-white);
+    text-shadow: none;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+}
+
+/* Image viewer (lightbox) — styled to the site */
+.lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-fluid-sm);
+    padding: clamp(20px, 5vw, 64px);
+    background: color-mix(in srgb, var(--color-ink) 84%, transparent);
+    cursor: zoom-out;
+}
+.lightbox[data-open] {
+    display: flex;
+}
+.lightbox_img {
+    max-width: min(1100px, 100%);
+    max-height: 80vh;
+    object-fit: contain;
+    border: 1px solid var(--color-paper);
+    background: var(--color-paper);
+    cursor: default;
+}
+.lightbox_close {
+    position: absolute;
+    top: clamp(16px, 3vw, 28px);
+    right: clamp(16px, 4vw, 40px);
+    background: none;
+    border: none;
+    color: var(--color-paper);
+    cursor: pointer;
+    padding: 6px;
+    transition: color var(--transition-duration) var(--ease);
+}
+.lightbox_close:hover {
+    color: var(--color-accent);
+}
+.lightbox_cap {
+    margin: 0;
+    color: var(--color-paper);
+    text-align: center;
+    opacity: 0.75;
+}
+
+/* README previewer — a "source document" card over a dimmed page.
+   Scroll happens inside the overlay; data-lenis-prevent keeps the
+   Locomotive/Lenis page scroll from hijacking the wheel while it's open. */
+.readme {
+    position: fixed;
+    inset: 0;
+    z-index: 1001;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: clamp(16px, 6vh, 88px) clamp(14px, 4vw, 48px);
+    background: color-mix(in srgb, var(--color-ink) 72%, transparent);
+    -webkit-backdrop-filter: blur(6px) saturate(1.1);
+    backdrop-filter: blur(6px) saturate(1.1);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity 0.32s var(--ease),
+        visibility 0s linear 0.32s;
+}
+.readme[data-open] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.32s var(--ease);
+}
+
+.readme_panel {
+    position: relative;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: clamp(26px, 4.5vw, 52px);
+    background: var(--color-paper);
+    border: 1px solid var(--color-ink);
+    border-radius: 5px;
+    box-shadow: 0 30px 80px -20px color-mix(in srgb, var(--color-ink) 55%, transparent);
+    transform: translateY(14px) scale(0.994);
+    transition: transform 0.4s var(--ease);
+}
+.readme[data-open] .readme_panel {
+    transform: none;
+}
+
+/* Head — just a bold close X, aligned right */
+.readme_head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    margin-bottom: clamp(4px, 1vw, 10px);
+}
+.readme_close {
+    flex: none;
+    display: block;
+    margin: -0.15em -0.1em 0 0;
+    background: none;
+    border: none;
+    padding: 0 0.1em;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-ink);
+    transition:
+        color var(--transition-duration) var(--ease),
+        transform var(--transition-duration) var(--ease);
+}
+.readme_close:hover {
+    color: var(--color-accent);
+    transform: rotate(90deg);
+}
+
+/* Foot — a bordered source pill, like the "hpd_registrations" chips */
+.readme_foot:not(:empty) {
+    margin-top: clamp(26px, 4vw, 40px);
+    padding-top: clamp(16px, 2.5vw, 22px);
+    border-top: 1px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+}
+.readme_foot a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 7px 12px;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    border: 1px solid var(--color-ink);
+    border-radius: 3px;
+    transition:
+        color var(--transition-duration) var(--ease),
+        background-color var(--transition-duration) var(--ease);
+}
+.readme_foot a:hover {
+    color: var(--color-paper);
+    background: var(--color-ink);
+}
+
+/* Markdown body — tuned to the site's editorial palette */
+.readme_prose {
+    color: var(--color-ink);
+    line-height: 1.64;
+    overflow-wrap: break-word;
+}
+.readme_prose > :first-child {
+    margin-top: 0;
+}
+.readme_prose h1 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--text-heading-lg, 2rem);
+    letter-spacing: -0.015em;
+    line-height: 1.04;
+    margin: 0 0 0.5em;
+    color: var(--color-ink);
+}
+.readme_prose h2 {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: var(--text-label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 2.2em 0 0.9em;
+    color: var(--color-grey);
+}
+.readme_prose h3 {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 1.02em;
+    margin: 1.6em 0 0.4em;
+    color: var(--color-ink);
+}
+.readme_prose p {
+    margin: 0 0 1em;
+}
+.readme_prose a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.readme_prose strong {
+    font-weight: 700;
+}
+.readme_prose ul,
+.readme_prose ol {
+    margin: 0 0 1em;
+    padding-left: 1.3em;
+}
+.readme_prose li {
+    margin: 0.35em 0;
+    padding-left: 0.2em;
+}
+.readme_prose ul {
+    list-style: none;
+    padding-left: 0;
+}
+.readme_prose ul > li {
+    position: relative;
+    padding-left: 1.3em;
+}
+.readme_prose ul > li::before {
+    content: '';
+    position: absolute;
+    left: 0.15em;
+    top: 0.62em;
+    width: 5px;
+    height: 5px;
+    background: var(--color-accent);
+    border-radius: 50%;
+}
+.readme_prose code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    padding: 0.12em 0.38em;
+    color: var(--color-purple);
+    background: color-mix(in srgb, var(--color-ink) 7%, transparent);
+    border-radius: 3px;
+}
+/* Code blocks — a styled editor surface. Shiki (one-dark-pro) colours the
+   tokens; we lift its near-black background to a warmer grey so it reads
+   like a real Emacs/doom config, and frame it with editor chrome. */
+.readme_prose pre {
+    margin: 0 0 1.3em;
+    padding: clamp(15px, 2vw, 22px) clamp(16px, 2.2vw, 24px);
+    overflow-x: auto;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    box-shadow: 0 10px 30px -16px color-mix(in srgb, var(--color-ink) 70%, transparent);
+}
+.readme_prose pre.astro-code {
+    /* override Shiki's inline near-black with a grey editor tone */
+    background-color: #32363f !important;
+}
+.readme_prose pre code {
+    padding: 0;
+    background: none;
+    font-size: 0.82em;
+    line-height: 1.6;
+    font-variant-ligatures: none;
+}
+/* Hide the native scrollbar; a custom gliding dot (below) stands in for it. */
+.readme_prose pre {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.readme_prose pre::-webkit-scrollbar {
+    display: none;
+}
+/* Custom horizontal-scroll indicator — a single accent dot that glides along a
+   faint track as you scroll a code block sideways. Built in JS (see Layout), so it
+   renders identically regardless of the platform's native scrollbar behaviour. */
+.codeblock {
+    position: relative;
+}
+.codeblock pre {
+    margin-bottom: 0.6em;
+}
+.codeScroll {
+    position: relative;
+    width: min(120px, 45%);
+    height: 8px;
+    margin: 0 auto 1.3em;
+}
+.codeScroll_dot {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    transform: translate(-50%, -50%);
+    transition: left 0.08s linear;
+}
+.readme_prose hr {
+    margin: 2em 0;
+    border: none;
+    border-top: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
+}
+.readme_prose blockquote {
+    margin: 0 0 1em;
+    padding-left: 1em;
+    border-left: 2px solid var(--color-accent);
+    color: var(--color-grey);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .readme,
+    .readme_panel {
+        transition: opacity 0.2s linear;
+    }
+    .readme_panel {
+        transform: none;
+    }
+}
+
+/* Page transition (swup) */
+html.is-changing .transition-fade {
+    transition: opacity 0.25s;
+    opacity: 1;
+}
+html.is-animating .transition-fade {
+    opacity: 0;
+}

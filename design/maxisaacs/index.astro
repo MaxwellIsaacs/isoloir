@@ -1,0 +1,87 @@
+---
+import Layout from '@layouts/Layout.astro';
+---
+
+<Layout title="Max Isaacs">
+    <div class="container">
+        <section class="mark">
+            <h1 class="mark_name">
+                <span>Maxwell</span>
+                <span>Isaacs&rsquo;s</span>
+                <span>Work</span>
+            </h1>
+            <p class="mark_meta label">
+                <span>Security research</span>
+                <span>Civic tech</span>
+                <span>Professional cook</span>
+            </p>
+            <p class="mark_links label">
+                <a href="https://olmstedfirm.com" target="_blank" rel="noopener"
+                    >The Olmsted Firm &#8599;</a
+                >
+                <a href="https://paperroute.nyc" target="_blank" rel="noopener"
+                    >Paper Route NYC &#8599;</a
+                >
+            </p>
+        </section>
+    </div>
+</Layout>
+
+<style>
+    .mark {
+        min-height: calc(100svh - var(--spacing-fluid-4xl, 160px));
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0 0 var(--spacing-fluid-3xl);
+    }
+
+    /* The watermark — oversized, set as a tight stacked masthead */
+    .mark_name {
+        font-family: var(--font-serif);
+        font-style: normal;
+        font-weight: 400;
+        font-size: utopia.clamp(72, 200);
+        line-height: 0.92;
+        letter-spacing: -0.02em;
+        color: var(--color-ink);
+        margin: 0;
+    }
+    .mark_name span {
+        display: block;
+    }
+
+    .mark_meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px var(--spacing-fluid-md);
+        color: var(--color-grey);
+        margin: var(--spacing-fluid-lg) 0 0;
+    }
+    .mark_meta span {
+        position: relative;
+    }
+    .mark_meta span:not(:last-child)::after {
+        content: '/';
+        position: absolute;
+        right: calc(var(--spacing-fluid-md) / -2);
+        transform: translateX(-50%);
+        color: var(--color-line);
+        color: var(--color-ink);
+        opacity: 0.35;
+    }
+
+    .mark_links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px var(--spacing-fluid-md);
+        margin: var(--spacing-fluid-sm) 0 0;
+    }
+    .mark_links a {
+        color: var(--color-ink);
+        transition: color var(--transition-duration) var(--ease);
+    }
+    .mark_links a:hover {
+        color: var(--color-accent);
+    }
+</style>

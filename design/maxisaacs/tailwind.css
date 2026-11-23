@@ -1,0 +1,68 @@
+@import 'tailwindcss';
+
+:root {
+    --unit-sm: 10px;
+    --unit-md: 20px;
+}
+
+@theme static {
+    --font-sans: var(--custom-font-sans);
+    --font-display: var(--custom-font-display), var(--custom-font-sans), sans-serif;
+    --font-serif: 'Newsreader', Georgia, serif;
+    --font-mono: ui-monospace, 'SFMono-Regular', 'Menlo', monospace;
+
+    /* Type scale — fluid */
+    --text-display: utopia.clamp(64, 168);
+    --text-heading-lg: utopia.clamp(40, 72);
+    --text-heading: utopia.clamp(22, 30);
+    --text-body: utopia.clamp(16, 19);
+    --text-body-sm: utopia.clamp(14, 16);
+    --text-label: utopia.clamp(12, 13);
+
+    /* Palette — light purple paper / ink, purple accent */
+    --color-paper: #e7e3f5;
+    --color-ink: #15131c;
+    --color-grey: #6f6a82;
+    --color-line: #15131c1a;
+    --color-accent: #6a57e6; /* purple */
+    --color-purple: #6a57e6;
+
+    --color-black: #000000;
+    --color-white: #ffffff;
+
+    --spacing-unit-sm: var(--unit-sm);
+    --spacing-unit-md: var(--unit-md);
+    --spacing-gutter: var(--spacing-unit-md);
+    --spacing-fluid-xs: utopia.clamp(8, 10);
+    --spacing-fluid-sm: utopia.clamp(16, 24);
+    --spacing-fluid-md: utopia.clamp(24, 32);
+    --spacing-fluid-lg: utopia.clamp(32, 40);
+    --spacing-fluid-xl: utopia.clamp(40, 56);
+    --spacing-fluid-2xl: utopia.clamp(56, 80);
+    --spacing-fluid-3xl: utopia.clamp(80, 128);
+    --spacing-fluid-4xl: utopia.clamp(128, 160);
+
+    --breakpoint-2xs: 340px;
+    --breakpoint-xs: 500px;
+    --breakpoint-sm: 700px;
+    --breakpoint-md: 1000px;
+    --breakpoint-lg: 1200px;
+    --breakpoint-xl: 1400px;
+    --breakpoint-2xl: 1600px;
+    --breakpoint-3xl: 1800px;
+    --breakpoint-4xl: 2000px;
+
+    --transition-duration-fast: 0.2s;
+    --transition-duration: 0.4s;
+    --transition-duration-slow: 0.6s;
+    --transition-duration-slower: 0.8s;
+    --transition-duration-slowest: 1s;
+
+    --ease: cubic-bezier(0.22, 0.9, 0.3, 1);
+
+    --z-index-modal: 200;
+    --z-index-header: 100;
+    --z-index: 0;
+    --z-index-above: 1;
+    --z-index-below: -1;
+}

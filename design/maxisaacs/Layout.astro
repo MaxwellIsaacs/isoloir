@@ -1,0 +1,655 @@
+---
+import '@styles/main.css';
+import { Font, type CssVariable } from 'astro:assets';
+import { SEO } from 'astro-seo';
+import { defaultSeo } from '@data/seo';
+import { getSeo } from '@scripts/utils/seo';
+
+interface Props {
+    title: string;
+    seo?: Seo;
+}
+
+const { title, seo = {} } = Astro.props;
+const seoData = getSeo(seo, defaultSeo, title);
+
+// Canonical must be per-page, and social images must be absolute URLs.
+seoData.canonical = new URL(Astro.url.pathname, Astro.site).href;
+if (seoData.openGraph.basic.image) {
+    seoData.openGraph.basic.image = new URL(seoData.openGraph.basic.image, Astro.site).href;
+}
+if (seoData.twitter.image) {
+    seoData.twitter.image = new URL(seoData.twitter.image, Astro.site).href;
+}
+
+const FONTS: CssVariable[] = ['--custom-font-sans', '--custom-font-display'];
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const nav = [
+    { label: 'Index', href: '/' },
+    { label: 'Work', href: '/projects' },
+    { label: 'Personal', href: '/personal' },
+    { label: 'Contact', href: '/contact' }
+];
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" type="image/png" href="/favicon.png" />
+        <meta name="generator" content={Astro.generator} />
+        <SEO {...seoData} />
+        {FONTS.map((font) => <Font cssVariable={font} preload />)}
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&display=swap"
+            rel="stylesheet"
+        />
+
+        <!-- PostHog Analytics -->
+        <script is:inline>
+                person_profiles: 'identified_only',
+                // swup navigates via pushState; count those as pageviews too
+                capture_pageview: 'history_change'
+            });
+        </script>
+    </head>
+    <body>
+        <script src="../scripts/app.ts"></script>
+
+        <header class="site_header">
+            <div class="site_headerInner container">
+                <a href="/" class="site_mark">Max Isaacs&#174;</a>
+                <nav class="site_nav" aria-label="Sections">
+                    {
+                        nav.map((item, i) => (
+                            <span class="site_navitem">
+                                <a
+                                    href={item.href}
+                                    class="site_navlink"
+                                    data-nav-link
+                                    aria-current={path === item.href ? 'page' : undefined}
+                                >{item.label}</a>{i < nav.length - 1 && <span class="site_navsep">,</span>}
+                            </span>
+                        ))
+                    }
+                </nav>
+                <button
+                    class="site_menuToggle"
+                    data-menu-toggle
+                    aria-expanded="false"
+                    aria-controls="site-menu"
+                >
+                    Menu<span class="site_menuPlus" aria-hidden="true">+</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="site_menu" id="site-menu" data-menu aria-hidden="true">
+            <nav class="site_menuList" aria-label="Sections">
+                {
+                    nav.map((item) => (
+                        <a
+                            href={item.href}
+                            class="site_menuLink"
+                            data-nav-link
+                            aria-current={path === item.href ? 'page' : undefined}
+                        >
+                            {item.label}
+                        </a>
+                    ))
+                }
+            </nav>
+        </div>
+
+        <main id="swup" class="transition-fade site_main">
+            <div id="content">
+                <slot />
+            </div>
+        </main>
+
+        <div class="site_markLayer" aria-hidden="true">
+            <div class="site_headerInner container">
+                <span class="site_mark">Max Isaacs&#174;</span>
+            </div>
+        </div>
+
+        <footer class="site_footer">
+            <div class="container">
+                <p class="address site_address">
+                    Brooklyn<span class="site_coords" aria-hidden="true"
+                        ><span>&#8592;&nbsp;718</span><span>514&nbsp;&#8594;</span></span
+                    >Montréal,
+                    <a href="mailto:max@maxisaacs.com"
+                        >max<span class="site_loop" aria-hidden="true">&#8635;</span
+                        >maxisaacs.com</a
+                    >
+                </p>
+                <p class="site_copy label">&copy;{new Date().getFullYear()}</p>
+            </div>
+        </footer>
+
+        <style>
+            .site_header {
+                position: sticky;
+                top: 0;
+                z-index: var(--z-index-header);
+                background: transparent;
+            }
+            .site_headerInner {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                align-items: baseline;
+                gap: var(--spacing-fluid-md);
+                padding-top: 18px;
+                padding-bottom: 18px;
+                font-size: var(--text-heading);
+                font-weight: 600;
+                letter-spacing: -0.01em;
+            }
+            .site_mark {
+                color: var(--color-ink);
+                white-space: nowrap;
+                justify-self: start;
+            }
+            /* The header keeps the real mark for layout + the click target, but
+               invisible; the fixed chrome layer below paints the visible one. */
+            .site_header .site_mark {
+                color: transparent;
+            }
+            /* Liquid-chrome mark. The blend is on the FIXED element itself (not a
+               child) so it composites against the scrolling page — a blend on a
+               descendant of any sticky/fixed ancestor is trapped in that context.
+               White → near-black over the light paper, bright chrome over black text. */
+            .site_markLayer {
+                position: fixed;
+                inset: 0 0 auto 0;
+                pointer-events: none;
+                mix-blend-mode: difference;
+            }
+            .site_markLayer .site_mark {
+                color: #fff;
+            }
+            .site_nav {
+                justify-self: end;
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.35em;
+                color: var(--color-ink);
+            }
+            .site_navsep {
+                color: var(--color-ink);
+            }
+            .site_navlink {
+                color: var(--color-ink);
+                transition: color var(--transition-duration) var(--ease);
+            }
+            .site_navlink:hover {
+                color: var(--color-accent);
+            }
+            .site_navlink[aria-current='page'] {
+                color: var(--color-accent);
+            }
+            /* Mobile menu — toggle replaces the inline nav, opens a full-page list */
+            /* Stays put above the panel; only its color changes when open */
+            .site_menuToggle {
+                display: none;
+                align-items: baseline;
+                gap: 0.3em;
+                background: none;
+                border: none;
+                padding: 0;
+                cursor: pointer;
+                font: inherit;
+                color: var(--color-ink);
+                justify-self: end;
+                transition: color 0.35s var(--ease);
+            }
+            .site_menuToggle[aria-expanded='true'] {
+                color: var(--color-accent);
+            }
+            .site_menuToggle[aria-expanded='true'] .site_menuPlus {
+                transform: rotate(45deg);
+            }
+            .site_menuPlus {
+                display: inline-block;
+                font-family: var(--font-mono);
+                transition: transform 0.35s var(--ease);
+            }
+            /* Slides down from the top on open; continues down off the
+               bottom on close (data-closing), then resets while hidden */
+            .site_menu {
+                position: fixed;
+                inset: 0;
+                /* Below the header so the Menu button stays put on top */
+                z-index: calc(var(--z-index-header) - 1);
+                display: none;
+                flex-direction: column;
+                /* Frosted glass — the page shows through, blurred */
+                background: color-mix(in srgb, var(--color-paper) 55%, transparent);
+                -webkit-backdrop-filter: blur(22px) saturate(1.5);
+                backdrop-filter: blur(22px) saturate(1.5);
+                padding-bottom: var(--spacing-fluid-md);
+                visibility: hidden;
+                transform: translateY(-100%);
+                transition:
+                    transform 0.5s var(--ease),
+                    visibility 0s linear 0.5s;
+            }
+            .site_menu[data-open] {
+                visibility: visible;
+                transform: none;
+                transition:
+                    transform 0.5s var(--ease),
+                    visibility 0s;
+            }
+            .site_menu[data-closing] {
+                visibility: visible;
+                transform: translateY(100%);
+            }
+            .site_menuList {
+                margin: auto 0;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 0.2em;
+                padding-inline: var(--spacing-fluid-md);
+            }
+            .site_menuLink {
+                font-family: var(--font-display);
+                font-weight: 600;
+                font-size: var(--text-heading-lg);
+                line-height: 1.1;
+                letter-spacing: -0.02em;
+                color: var(--color-ink);
+            }
+            .site_menuLink[aria-current='page'] {
+                color: var(--color-accent);
+            }
+            @media (max-width: 700px) {
+                .site_headerInner {
+                    gap: 10px;
+                }
+                .site_mark {
+                    font-size: var(--text-body);
+                }
+                .site_nav {
+                    display: none;
+                }
+                .site_menuToggle {
+                    display: inline-flex;
+                    font-size: var(--text-body);
+                }
+                .site_menu {
+                    display: flex;
+                }
+            }
+
+            .site_main {
+                min-height: 70vh;
+                padding-top: var(--spacing-fluid-2xl);
+                padding-bottom: var(--spacing-fluid-3xl);
+            }
+
+            .site_footer {
+                padding-top: var(--spacing-fluid-2xl);
+                padding-bottom: var(--spacing-fluid-xl);
+            }
+            .site_address {
+                color: var(--color-purple);
+                text-transform: none;
+            }
+            .site_address a {
+                transition: opacity var(--transition-duration) var(--ease);
+            }
+            .site_address a:hover {
+                opacity: 0.6;
+            }
+            .site_coords {
+                display: inline-flex;
+                flex-direction: column;
+                justify-content: center;
+                font-family: var(--font-mono);
+                font-size: 0.16em;
+                line-height: 1.3;
+                font-weight: 700;
+                transform: translateY(-0.25em);
+                margin: 0 0.25em;
+                letter-spacing: 0;
+                color: var(--color-purple);
+            }
+            .site_coords span {
+                display: flex;
+                gap: 0.4em;
+                white-space: nowrap;
+            }
+            .site_loop {
+                font-size: 0.8em;
+                margin: 0 0.03em;
+            }
+            .site_copy {
+                margin-top: var(--spacing-fluid-md);
+                color: var(--color-grey);
+            }
+            @media (max-width: 700px) {
+                .site_address {
+                    font-size: clamp(28px, 9vw, 44px);
+                }
+                .site_footer {
+                    padding-top: var(--spacing-fluid-lg);
+                    padding-bottom: var(--spacing-fluid-md);
+                }
+            }
+        </style>
+
+        <script>
+            import { setViewportSize } from '@scripts/utils/setViewportSize';
+            import { Scroll } from '@scripts/classes/Scroll';
+            import { $screenDebounce } from '@scripts/stores/screen';
+            $screenDebounce.subscribe(() => {
+                setViewportSize();
+            });
+
+            // Accordion toggle — delegated, one open per list
+            document.addEventListener('click', (e) => {
+                const target = e.target as HTMLElement;
+                const summary = target.closest('[data-entry-summary]');
+                if (!summary) return;
+
+                const entry = summary.closest('[data-entry]') as HTMLElement;
+                const scope = entry.closest('[data-entry-list]') ?? document;
+                const wasOpen = entry.hasAttribute('data-open');
+
+                scope.querySelectorAll('[data-entry][data-open]').forEach((el) => {
+                    el.removeAttribute('data-open');
+                    el.querySelector('[data-entry-summary]')?.setAttribute(
+                        'aria-expanded',
+                        'false'
+                    );
+                });
+
+                if (!wasOpen) {
+                    entry.setAttribute('data-open', '');
+                    summary.setAttribute('aria-expanded', 'true');
+                }
+            });
+
+            // Contact — git server row expands into its orgs (delegated for swup)
+            document.addEventListener('click', (e) => {
+                const toggle = (e.target as HTMLElement).closest(
+                    '[data-git-toggle]'
+                );
+                if (!toggle) return;
+                const root = toggle.closest('[data-git-root]') as HTMLElement;
+                const open = !root.hasAttribute('data-open');
+                root.toggleAttribute('data-open', open);
+                toggle.setAttribute('aria-expanded', String(open));
+            });
+
+            // Mobile menu — full-page nav list, delegated listeners
+            const menu = document.querySelector('[data-menu]') as HTMLElement;
+            const menuToggle = document.querySelector('[data-menu-toggle]') as HTMLElement;
+            const setMenu = (open: boolean) => {
+                if (open) {
+                    menu.removeAttribute('data-closing');
+                } else if (menu.hasAttribute('data-open')) {
+                    // Exit continues downward, then resets while hidden
+                    menu.setAttribute('data-closing', '');
+                    menu.addEventListener(
+                        'transitionend',
+                        () => {
+                            // Snap back to the top while hidden, untransitioned
+                            menu.style.transition = 'none';
+                            menu.removeAttribute('data-closing');
+                            void menu.offsetHeight;
+                            menu.style.transition = '';
+                        },
+                        { once: true }
+                    );
+                }
+                menu.toggleAttribute('data-open', open);
+                menu.setAttribute('aria-hidden', String(!open));
+                menuToggle.setAttribute('aria-expanded', String(open));
+            };
+            document.addEventListener('click', (e) => {
+                const t = e.target as HTMLElement;
+                if (t.closest('[data-menu-toggle]'))
+                    setMenu(!menu.hasAttribute('data-open'));
+                else if (t.closest('.site_menuLink')) setMenu(false);
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && menu.hasAttribute('data-open')) setMenu(false);
+            });
+
+            // Work sort/filter — delegated so it survives swup navigation
+            const closeSort = (root: Element) => {
+                root.removeAttribute('data-open');
+                root
+                    .querySelector('[data-sort-toggle]')
+                    ?.setAttribute('aria-expanded', 'false');
+            };
+
+            document.addEventListener('click', (e) => {
+                const t = e.target as HTMLElement;
+                const root = document.querySelector('[data-sort-root]');
+                if (!root) return;
+
+                // toggle open/close
+                const toggle = t.closest('[data-sort-toggle]');
+                if (toggle) {
+                    const willOpen = !root.hasAttribute('data-open');
+                    root.toggleAttribute('data-open', willOpen);
+                    toggle.setAttribute('aria-expanded', String(willOpen));
+                    return;
+                }
+
+                // option chosen
+                const opt = t.closest('[data-mode]') as HTMLElement | null;
+                if (opt && root.contains(opt)) {
+                    const list = document.querySelector('[data-entry-list]');
+                    if (list) {
+                        const entries = Array.from(
+                            list.querySelectorAll<HTMLElement>('[data-entry]')
+                        );
+                        const byOrder = (a: HTMLElement, b: HTMLElement) =>
+                            Number(a.dataset.order) - Number(b.dataset.order);
+                        const byName = (a: HTMLElement, b: HTMLElement) =>
+                            (a.dataset.name ?? '').localeCompare(
+                                b.dataset.name ?? '',
+                                undefined,
+                                { sensitivity: 'base' }
+                            );
+                        const mode = opt.dataset.mode ?? 'all';
+                        if (mode === 'name') {
+                            entries.sort(byName).forEach((el) => {
+                                el.hidden = false;
+                                list.appendChild(el);
+                            });
+                        } else {
+                            const status = mode.startsWith('status:')
+                                ? mode.slice(7)
+                                : null;
+                            entries.sort(byOrder).forEach((el) => {
+                                el.hidden = status
+                                    ? el.dataset.status !== status
+                                    : false;
+                                list.appendChild(el);
+                            });
+                        }
+                    }
+                    root
+                        .querySelector('[data-sort-current]')
+                        ?.replaceChildren(opt.textContent ?? '');
+                    root
+                        .querySelectorAll('[data-mode]')
+                        .forEach((o) =>
+                            o.setAttribute(
+                                'aria-selected',
+                                o === opt ? 'true' : 'false'
+                            )
+                        );
+                    closeSort(root);
+                    return;
+                }
+
+                // click outside → close
+                if (root.hasAttribute('data-open') && !root.contains(t)) {
+                    closeSort(root);
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key !== 'Escape') return;
+                const root = document.querySelector('[data-sort-root]');
+                if (root?.hasAttribute('data-open')) closeSort(root);
+            });
+
+            // Image viewer — click any entry preview image to open a lightbox
+            const lightbox = document.createElement('div');
+            lightbox.className = 'lightbox';
+            lightbox.setAttribute('aria-hidden', 'true');
+            lightbox.innerHTML =
+                '<button class="lightbox_close label" aria-label="Close">Close &times;</button>' +
+                '<img class="lightbox_img" alt="" />' +
+                '<p class="lightbox_cap label"></p>';
+            document.body.appendChild(lightbox);
+            const lbImg = lightbox.querySelector(
+                '.lightbox_img'
+            ) as HTMLImageElement;
+            const lbCap = lightbox.querySelector('.lightbox_cap') as HTMLElement;
+
+            const closeLightbox = () => {
+                lightbox.removeAttribute('data-open');
+                lightbox.setAttribute('aria-hidden', 'true');
+                lbImg.src = '';
+            };
+
+            document.addEventListener('click', (e) => {
+                const t = e.target as HTMLElement;
+                const img = t.closest(
+                    '.entry_preview img'
+                ) as HTMLImageElement | null;
+                if (img) {
+                    // Previews with a real href navigate (like the Work page);
+                    // only linkless previews (dotfiles) open the viewer.
+                    const anchor = img.closest('.entry_preview');
+                    if (anchor?.getAttribute('href')) return;
+                    e.preventDefault();
+                    lbImg.src = img.currentSrc || img.src;
+                    lbImg.alt = img.alt;
+                    lbCap.textContent = img.alt;
+                    lightbox.setAttribute('data-open', '');
+                    lightbox.setAttribute('aria-hidden', 'false');
+                    return;
+                }
+                if (
+                    t === lightbox ||
+                    t.closest('.lightbox_close')
+                ) {
+                    closeLightbox();
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeLightbox();
+            });
+
+            // README previewer — a "source document" card that reads a project's
+            // readme. data-lenis-prevent lets the overlay scroll natively; the
+            // page's smooth scroll is frozen (Scroll.stop) while it's open.
+            const readme = document.createElement('div');
+            readme.className = 'readme';
+            readme.setAttribute('aria-hidden', 'true');
+            readme.setAttribute('data-lenis-prevent', '');
+            readme.innerHTML =
+                '<div class="readme_panel" role="dialog" aria-modal="true" aria-label="Read me">' +
+                '<div class="readme_head">' +
+                '<button class="readme_close" aria-label="Close">&times;</button>' +
+                '</div>' +
+                '<div class="readme_body"></div>' +
+                '<div class="readme_foot"></div>' +
+                '</div>';
+            document.body.appendChild(readme);
+            const rmBody = readme.querySelector('.readme_body') as HTMLElement;
+            const rmFoot = readme.querySelector('.readme_foot') as HTMLElement;
+
+            // Give each horizontally-scrollable code block a gliding-dot indicator
+            const buildCodeScrollers = () => {
+                rmBody.querySelectorAll('pre').forEach((pre) => {
+                    if (pre.scrollWidth <= pre.clientWidth + 2) return;
+                    const wrap = document.createElement('div');
+                    wrap.className = 'codeblock';
+                    pre.parentNode?.insertBefore(wrap, pre);
+                    wrap.appendChild(pre);
+                    const track = document.createElement('div');
+                    track.className = 'codeScroll';
+                    const dot = document.createElement('span');
+                    dot.className = 'codeScroll_dot';
+                    track.appendChild(dot);
+                    wrap.appendChild(track);
+                    const update = () => {
+                        const max = pre.scrollWidth - pre.clientWidth;
+                        const ratio = max > 0 ? pre.scrollLeft / max : 0;
+                        dot.style.left = `${ratio * 100}%`;
+                    };
+                    pre.addEventListener('scroll', update, { passive: true });
+                    update();
+                });
+            };
+
+            const openReadme = (payload: HTMLTemplateElement) => {
+                rmBody.innerHTML = payload.innerHTML;
+                buildCodeScrollers();
+                const repo = payload.getAttribute('data-repo');
+                rmFoot.innerHTML = repo
+                    ? `<a href="${repo}" target="_blank" rel="noopener noreferrer">View source &#8599;</a>`
+                    : '';
+                readme.setAttribute('data-open', '');
+                readme.setAttribute('aria-hidden', 'false');
+                readme.scrollTop = 0;
+                Scroll.stop();
+            };
+            const closeReadme = () => {
+                readme.removeAttribute('data-open');
+                readme.setAttribute('aria-hidden', 'true');
+                Scroll.start();
+                // Clear once the fade-out has finished, so content doesn't jump
+                window.setTimeout(() => {
+                    if (!readme.hasAttribute('data-open')) {
+                        rmBody.innerHTML = '';
+                        rmFoot.innerHTML = '';
+                    }
+                }, 340);
+            };
+
+            document.addEventListener('click', (e) => {
+                const t = e.target as HTMLElement;
+                const opener = t.closest('[data-readme-open]');
+                if (opener) {
+                    const entry = opener.closest('[data-entry]');
+                    const payload = entry?.querySelector(
+                        '[data-readme-payload]'
+                    ) as HTMLTemplateElement | null;
+                    if (payload) openReadme(payload);
+                    return;
+                }
+                // Click the dimmed backdrop (outside the panel) or the close button
+                if (
+                    t.closest('.readme_close') ||
+                    (t === readme && readme.hasAttribute('data-open'))
+                ) {
+                    closeReadme();
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && readme.hasAttribute('data-open'))
+                    closeReadme();
+            });
+        </script>
+    </body>
+</html>

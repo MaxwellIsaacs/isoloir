@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoterChain — anonymous polls with a provable roll</title>
+<meta name="description" content="VoterChain is a prototype for anonymous polls in closed groups. A zero-knowledge proof shows each ballot came from someone on the roll, once, without saying who.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f2ede2">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="mast">
+  <div class="wrap mast__in">
+    <a class="mark" href="#top" aria-label="VoterChain, top of page">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 16.5l5 5 9-11" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="square"/></svg>
+      <span>VoterChain</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#demo">Demo</a>
+      <a href="#circuit">Circuit</a>
+      <a href="#limits">Limits</a>
+      <a href="#status">Status</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top">
+  <div class="wrap hero__grid">
+    <div class="hero__copy">
+      <p class="eyebrow"><span class="pill">Prototype v0.1</span> Unaudited. Not for public elections.</p>
+      <h1>The count is public. <em>The&nbsp;hand that marked it isn&rsquo;t.</em></h1>
+      <p class="lede">VoterChain runs anonymous polls for closed groups. Each ballot carries a zero-knowledge proof that it came from someone on the voter roll, and only once. The proof does not say who.</p>
+      <p class="actions">
+        <a class="btn btn--ink" href="#demo">Try the walkthrough</a>
+        <a class="btn" href="#how">How it works</a>
+      </p>
+      <ul class="facts" aria-label="At a glance">
+        <li><b>No accounts</b><span>Join with a shared passphrase</span></li>
+        <li><b>Proved in the browser</b><span>The secret stays on the device</span></li>
+        <li><b>65,536</b><span>Voters per poll, at most</span></li>
+      </ul>
+    </div>
+
+    <figure class="slip" aria-label="Illustration: a ballot torn from its counterfoil">
+      <div class="slip__stub">
+        <p class="slip__label">Counterfoil <span>stays with the voter</span></p>
+        <dl>
+          <div><dt>secret</dt><dd class="redact" aria-label="hidden">&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;</dd></div>
+          <div><dt>roll position</dt><dd class="redact" aria-label="hidden">&#9608;&#9608;&#9608;&#9608;&#9608;</dd></div>
+          <div><dt>merkle path</dt><dd class="redact" aria-label="hidden">&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;&#9608;</dd></div>
+        </dl>
+      </div>
+      <div class="slip__perf" aria-hidden="true"><span>proof tears here</span></div>
+      <div class="slip__ballot">
+        <p class="slip__label">Ballot <span>goes to the server</span></p>
+        <dl>
+          <div><dt>roll root</dt><dd>0x1f3a&hellip;c09e</dd></div>
+          <div><dt>nullifier</dt><dd>0x2b77&hellip;41d0</dd></div>
+          <div><dt>choice</dt><dd><span class="box box--x" aria-hidden="true"></span> option 2</dd></div>
+          <div><dt>proof</dt><dd>valid</dd></div>
+        </dl>
+        <span class="stamp" aria-hidden="true">counted</span>
+      </div>
+      <figcaption>The proof is the tear line: it shows the ballot came out of this book of counterfoils without showing which one.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="promise-h">
+  <div class="wrap">
+    <h2 id="promise-h" class="sr">What a ballot proves</h2>
+    <ol class="three">
+      <li><span class="num">i</span><h3>You are on the roll</h3><p>Your commitment is a leaf in the poll&rsquo;s Merkle tree. The proof shows that without revealing the leaf.</p></li>
+      <li><span class="num">ii</span><h3>You vote once</h3><p>Each secret yields exactly one nullifier per poll. A second ballot repeats it and is refused.</p></li>
+      <li><span class="num">iii</span><h3>The ballot is not signed</h3><p>Nothing in it names you. The nullifier cannot be traced back to your registration without your secret.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="kicker">01 &middot; Protocol</p>
+      <h2 id="how-h">Four steps from passphrase to tally</h2>
+    </header>
+
+    <ol class="steps">
+      <li class="step">
+        <div class="step__art" aria-hidden="true">
+          <svg viewBox="0 0 220 110"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="8" y="34" width="62" height="42" rx="3"/><path d="M70 55h46"/><path d="M108 49l8 6-8 6"/><rect x="120" y="34" width="92" height="42" rx="3" stroke-dasharray="4 4"/></g><text x="39" y="60" text-anchor="middle">secret</text><text x="166" y="60" text-anchor="middle">commitment</text><text x="93" y="44" text-anchor="middle" class="t-red">hash</text></svg>
+        </div>
+        <h3><span>1</span> Register</h3>
+        <p>The browser draws a random secret and sends only its Pedersen hash, the <i>commitment</i>, along with the poll&rsquo;s passphrase.</p>
+        <p class="step__sees"><b>Server learns</b> one commitment per voter.</p>
+      </li>
+      <li class="step">
+        <div class="step__art" aria-hidden="true">
+          <svg viewBox="0 0 220 110"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M110 22L60 54M110 22l50 32M60 54L35 86M60 54l25 32M160 54l-25 32M160 54l25 32"/></g><g fill="var(--paper)" stroke="currentColor" stroke-width="1.5"><circle cx="110" cy="22" r="9" fill="var(--red)" stroke="var(--red)"/><circle cx="60" cy="54" r="7"/><circle cx="160" cy="54" r="7"/><rect x="28" y="80" width="14" height="14"/><rect x="78" y="80" width="14" height="14"/><rect x="128" y="80" width="14" height="14"/><rect x="178" y="80" width="14" height="14"/></g><text x="126" y="18" class="t-red">root</text></svg>
+        </div>
+        <h3><span>2</span> Seal the roll</h3>
+        <p>The organiser opens voting. All commitments are folded into a depth-16 Merkle tree and its root is fixed for the poll.</p>
+        <p class="step__sees"><b>Server publishes</b> the root and each voter&rsquo;s path.</p>
+      </li>
+      <li class="step">
+        <div class="step__art" aria-hidden="true">
+          <svg viewBox="0 0 220 110"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="8" y="18" width="84" height="74" rx="3"/><path d="M92 55h34" stroke-dasharray="3 4"/><rect x="128" y="18" width="84" height="74" rx="3"/><path d="M20 40h60M20 55h60M20 70h60" stroke="var(--ink)" stroke-width="7" opacity=".85"/><path d="M140 40h60M140 55h44M140 70h52"/></g><text x="50" y="106" text-anchor="middle">private</text><text x="170" y="106" text-anchor="middle">public</text></svg>
+        </div>
+        <h3><span>3</span> Vote</h3>
+        <p>The browser builds a proof with the compiled Noir circuit: <i>I know a secret whose commitment is under this root, and this is its nullifier for this poll.</i></p>
+        <p class="step__sees"><b>Server learns</b> root, nullifier, choice, proof.</p>
+      </li>
+      <li class="step">
+        <div class="step__art" aria-hidden="true">
+          <svg viewBox="0 0 220 110"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="8" y="36" width="52" height="40" rx="3"/><rect x="84" y="36" width="52" height="40" rx="3"/><rect x="160" y="36" width="52" height="40" rx="3"/><path d="M60 56h24M136 56h24" stroke="var(--red)" stroke-width="2"/></g><text x="34" y="60" text-anchor="middle">#1</text><text x="110" y="60" text-anchor="middle">#2</text><text x="186" y="60" text-anchor="middle">#3</text><text x="72" y="28" text-anchor="middle" class="t-red">prev hash</text><text x="148" y="28" text-anchor="middle" class="t-red">prev hash</text></svg>
+        </div>
+        <h3><span>4</span> Record</h3>
+        <p>The server verifies the proof with Barretenberg, refuses repeated nullifiers, and seals every ten ballots into a SHA-256 hash-chained block.</p>
+        <p class="step__sees"><b>Anyone can read</b> the tally and the block hashes.</p>
+      </li>
+    </ol>
+
+    <div class="know">
+      <h3 id="know-h">Who holds what</h3>
+      <div class="tablewrap" role="region" aria-labelledby="know-h" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Value</th><th scope="col">Voter&rsquo;s device</th><th scope="col">Server</th><th scope="col">Notes</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>secret</code></th><td class="y">holds</td><td class="n">never sent</td><td>32 random bytes, kept in browser storage</td></tr>
+          <tr><th scope="row"><code>commitment</code></th><td class="y">computes</td><td class="y">stores</td><td><code>pedersen([secret])</code>, sent at registration</td></tr>
+          <tr><th scope="row"><code>leaf_index</code>, <code>merkle_path</code></th><td class="y">uses privately</td><td class="y">serves on request</td><td>Private inputs to the proof. See <a href="#limits">limits</a> on the request itself.</td></tr>
+          <tr><th scope="row"><code>nullifier</code></th><td class="y">computes</td><td class="y">stores</td><td><code>pedersen([secret, election_id])</code></td></tr>
+          <tr><th scope="row"><code>choice_index</code></th><td class="y">picks</td><td class="y">stores</td><td>Public. Ballots are not encrypted.</td></tr>
+          <tr><th scope="row">commitment &harr; nullifier link</th><td class="y">knows its own</td><td class="n">not derivable</td><td>Would need the secret</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--ink" id="demo" aria-labelledby="demo-h">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="kicker">02 &middot; Walkthrough</p>
+      <h2 id="demo-h">Cast a ballot. Then try to cheat.</h2>
+      <p class="sec__sub">A miniature of the protocol running in this page: eight roll slots instead of 65,536, blocks of three instead of ten.</p>
+    </header>
+
+    <p class="caveat"><b>This is a simulation, not the prover.</b> It uses SHA-256 where VoterChain uses Pedersen, and it checks roll membership in the open. In the real system that check happens inside a zero-knowledge proof, so the server never sees which leaf was used.</p>
+
+    <div class="demo" id="demo-root">
+      <noscript><p class="caveat">The walkthrough needs JavaScript. The rest of the page does not.</p></noscript>
+
+      <div class="demo__col demo__col--voter">
+        <h3 class="demo__h"><span class="tag tag--paper">Voter side</span> What stays on devices</h3>
+
+        <fieldset class="pick">
+          <legend>Who is voting?</legend>
+          <div class="chips" id="voters"></div>
+        </fieldset>
+
+        <fieldset class="pick">
+          <legend>Question: adopt the new bylaws?</legend>
+          <div class="chips chips--choice">
+            <label class="chip"><input type="radio" name="choice" value="0" checked><span>Yes</span></label>
+            <label class="chip"><input type="radio" name="choice" value="1"><span>No</span></label>
+          </div>
+        </fieldset>
+
+        <div class="demo__actions">
+          <button type="button" class="btn btn--red" id="cast">Cast ballot</button>
+          <button type="button" class="btn btn--ghost" id="close">Close poll</button>
+        </div>
+
+        <dl class="reveal" id="device">
+          <div><dt>secret</dt><dd id="d-secret">&mdash;</dd></div>
+          <div><dt>commitment</dt><dd id="d-commit">&mdash;</dd></div>
+          <div><dt>nullifier</dt><dd id="d-null">&mdash;</dd></div>
+        </dl>
+
+        <figure class="tree">
+          <svg id="tree" viewBox="0 0 400 190" role="img" aria-labelledby="tree-t"><title id="tree-t">Merkle tree of the voter roll. The selected voter's path to the root is highlighted.</title></svg>
+          <figcaption><span class="key key--leaf"></span> voter&rsquo;s leaf <span class="key key--sib"></span> siblings on the path <span class="key key--root"></span> root</figcaption>
+        </figure>
+      </div>
+
+      <div class="demo__col demo__col--server">
+        <h3 class="demo__h"><span class="tag tag--red">Server side</span> What the operator sees</h3>
+
+        <div class="out" id="verdict" role="status" aria-live="polite">Pick a voter and cast a ballot.</div>
+
+        <div class="tally" aria-label="Tally of sealed ballots">
+          <div class="tally__row"><span>Yes</span><div class="bar"><i id="bar-0"></i></div><b id="t-0">0</b></div>
+          <div class="tally__row"><span>No</span><div class="bar"><i id="bar-1"></i></div><b id="t-1">0</b></div>
+          <p class="tally__note" id="t-note">Counts sealed blocks only. 0 pending.</p>
+        </div>
+
+        <div class="ledger">
+          <div class="ledger__head">
+            <h4>Ledger</h4>
+            <span class="chainok" id="chainok">chain valid</span>
+          </div>
+          <ol class="blocks" id="blocks"></ol>
+        </div>
+
+        <div class="demo__actions">
+          <button type="button" class="btn btn--ghost" id="tamper">Tamper with a sealed ballot</button>
+          <button type="button" class="btn btn--ghost" id="reset">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <ul class="try">
+      <li><b>Vote twice.</b> Cast as the same voter again. The nullifier repeats and the ballot is refused.</li>
+      <li><b>Vote uninvited.</b> Pick Mallory, who is not on the roll. Her leaf does not lead to the root.</li>
+      <li><b>Rewrite history.</b> Tamper with a sealed ballot. The block&rsquo;s hash stops matching its contents.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="circuit" aria-labelledby="circuit-h">
+  <div class="wrap circuit">
+    <div class="circuit__copy">
+      <header class="sec__head">
+        <p class="kicker">03 &middot; Circuit</p>
+        <h2 id="circuit-h">The whole statement fits on one screen</h2>
+      </header>
+      <p>The proof is produced by a Noir circuit compiled for Barretenberg&rsquo;s UltraHonk prover over BN254. It makes two assertions and nothing else.</p>
+      <ul class="ticks">
+        <li><b>Membership.</b> Hash the secret, walk sixteen levels up the tree, and land on the public root.</li>
+        <li><b>Nullifier.</b> The public nullifier equals the hash of the secret with the poll&rsquo;s id, so it differs from poll to poll.</li>
+      </ul>
+      <div class="io">
+        <div><h3>Private inputs</h3><p><code>secret</code> <code>leaf_index</code> <code>merkle_path[16]</code></p></div>
+        <div><h3>Public inputs</h3><p><code>voter_root</code> <code>election_id</code> <code>nullifier</code> <code>choice_index</code></p></div>
+      </div>
+      <p class="small">The choice is carried as a public input of the proof. The circuit does not otherwise constrain it; the server checks that it is in range.</p>
+    </div>
+    <figure class="code">
+      <figcaption><span>circuit/src/main.nr</span><span>Noir 1.0.0-beta.20</span></figcaption>
+<pre tabindex="0"><code><span class="c">// Walk from a leaf to the root with Pedersen.</span>
+<span class="k">fn</span> compute_merkle_root(
+    leaf: Field,
+    leaf_index: u32,
+    path: [Field; 16],
+) -> Field {
+    <span class="k">let mut</span> current = leaf;
+    <span class="k">let mut</span> index = leaf_index;
+    <span class="k">for</span> i <span class="k">in</span> 0..16 {
+        <span class="k">let</span> sibling = path[i];
+        <span class="k">if</span> index % 2 == 0 {
+            current = pedersen_hash([current, sibling]);
+        } <span class="k">else</span> {
+            current = pedersen_hash([sibling, current]);
+        }
+        index = index / 2;
+    }
+    current
+}
+
+<span class="k">fn</span> main(
+    <span class="c">// Private</span>
+    secret: Field,
+    leaf_index: u32,
+    merkle_path: [Field; 16],
+    <span class="c">// Public</span>
+    voter_root: <span class="p">pub</span> Field,
+    election_id: <span class="p">pub</span> Field,
+    nullifier: <span class="p">pub</span> Field,
+    choice_index: <span class="p">pub</span> u32,
+) {
+    <span class="k">let</span> commitment = pedersen_hash([secret]);
+
+    <span class="k">let</span> computed_root =
+        compute_merkle_root(commitment, leaf_index, merkle_path);
+    <span class="a">assert</span>(computed_root == voter_root);
+
+    <span class="k">let</span> expected_nullifier = pedersen_hash([secret, election_id]);
+    <span class="a">assert</span>(nullifier == expected_nullifier);
+}</code></pre>
+    </figure>
+  </div>
+</section>
+
+<section class="sec sec--tint" id="limits" aria-labelledby="limits-h">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="kicker">04 &middot; Limits</p>
+      <h2 id="limits-h">What it does not do</h2>
+      <p class="sec__sub">Voting software earns trust by being exact about its edges. These are VoterChain&rsquo;s today.</p>
+    </header>
+
+    <div class="limits">
+      <article>
+        <h3>It is not a decentralised blockchain</h3>
+        <p>One server writes the ledger. The hash chain makes accidental or partial edits detectable; it does not stop the operator from rewriting the whole chain, withholding ballots, or padding the roll before voting opens.</p>
+      </article>
+      <article>
+        <h3>You cannot yet recount it yourself</h3>
+        <p>The chain endpoint lists block hashes and nullifiers but leaves out the proofs, and the roll is not published. Independent verification is the obvious next step and is not built.</p>
+      </article>
+      <article>
+        <h3>The proof hides you. The network may not.</h3>
+        <p>Ballots arrive over ordinary HTTP with the choice in the clear. An operator who logs addresses and timing, or watches which Merkle path is fetched just before a ballot, can narrow down who voted how.</p>
+      </article>
+      <article>
+        <h3>The tally is live</h3>
+        <p>Results are readable while voting is open, so the first voters in a small poll are exposed by the count itself.</p>
+      </article>
+      <article>
+        <h3>A shared passphrase is a soft gate</h3>
+        <p>Anyone holding it can register, more than once, until the slots run out. Generated passphrases are three words from a list of fifty, and registration attempts are not rate limited.</p>
+      </article>
+      <article>
+        <h3>No protection against coercion</h3>
+        <p>A voter can show their secret to prove how they voted. Nothing here prevents vote buying or pressure.</p>
+      </article>
+      <article>
+        <h3>Your secret lives in the browser</h3>
+        <p>Clear site data before voting without a copy of the secret and your slot is gone. Anything that can read the page&rsquo;s storage can vote as you.</p>
+      </article>
+      <article>
+        <h3>The verifier can fail open</h3>
+        <p>If the Barretenberg binary is not found, the server currently logs a warning and accepts proofs unchecked. That development fallback has to go before any real use.</p>
+      </article>
+      <article>
+        <h3>Nobody has audited it</h3>
+        <p>The automated tests cover storage and restart recovery. The circuit, the verifier and the HTTP routes have no automated tests, and there has been no outside review.</p>
+      </article>
+    </div>
+
+    <p class="fit"><b>Where it fits:</b> straw polls, retros, committee and co-op votes, anywhere the group already trusts the organiser to run the poll but would rather not trust them with who said what. <b>Where it does not:</b> anything with legal weight.</p>
+  </div>
+</section>
+
+<section class="sec" id="status" aria-labelledby="status-h">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="kicker">05 &middot; Status</p>
+      <h2 id="status-h">What exists today</h2>
+    </header>
+
+    <div class="status">
+      <ul class="parts">
+        <li><span class="dot dot--on"></span><div><h3>Circuit</h3><p>Noir, compiled. Membership and nullifier assertions, tree depth 16.</p></div></li>
+        <li><span class="dot dot--on"></span><div><h3>Server</h3><p>Rust: axum, SQLite via sqlx, Barretenberg through <code>barretenberg-rs</code>. Polls survive a restart; the tree and nullifier set are rebuilt from stored commitments and ballots.</p></div></li>
+        <li><span class="dot dot--on"></span><div><h3>Browser client</h3><p>A web app, named Sealed, that generates identities and proofs with Barretenberg&rsquo;s WebAssembly build.</p></div></li>
+        <li><span class="dot dot--off"></span><div><h3>Public recount</h3><p>Published roll, full proofs on the chain endpoint, a standalone verifier. Not built.</p></div></li>
+        <li><span class="dot dot--off"></span><div><h3>Stronger registration</h3><p>Per-voter invites, rate limits. Not built.</p></div></li>
+        <li><span class="dot dot--off"></span><div><h3>Source release</h3><p>The code is not published yet. The circuit above is reproduced in full apart from its header comment.</p></div></li>
+      </ul>
+
+      <div class="api">
+        <h3 id="api-h">HTTP API</h3>
+        <div class="tablewrap" role="region" aria-labelledby="api-h" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Method</th><th scope="col">Path under <code>/api</code></th><th scope="col">Does</th></tr></thead>
+          <tbody>
+            <tr><td>POST</td><td><code>/elections</code></td><td>Create a poll; returns id, admin token, passphrase</td></tr>
+            <tr><td>GET</td><td><code>/elections/:id</code></td><td>Question, options, state, counts, root</td></tr>
+            <tr><td>POST</td><td><code>/elections/:id/register</code></td><td>Add a commitment (passphrase required)</td></tr>
+            <tr><td>POST</td><td><code>/elections/:id/open</code></td><td>Build the tree, fix the root (admin)</td></tr>
+            <tr><td>GET</td><td><code>/elections/:id/path/:leaf</code></td><td>Sixteen sibling hashes for a leaf</td></tr>
+            <tr><td>POST</td><td><code>/elections/:id/votes</code></td><td>Submit nullifier, choice, root, proof</td></tr>
+            <tr><td>GET</td><td><code>/elections/:id/results</code></td><td>Tally and chain validity</td></tr>
+            <tr><td>GET</td><td><code>/elections/:id/chain</code></td><td>Blocks, hashes, nullifiers</td></tr>
+            <tr><td>POST</td><td><code>/elections/:id/close</code></td><td>Seal remaining ballots, end the poll (admin)</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <p class="foot__mark">VoterChain <span>v0.1 prototype</span></p>
+    <p>A research prototype. Do not use it to decide anything that matters until it has been reviewed by people who break voting systems for a living.</p>
+    <p class="foot__small">This page loads no third-party resources and sets no cookies.</p>
+  </div>
+</footer>
+
+<script src="demo.js" defer></script>
+</body>
+</html>

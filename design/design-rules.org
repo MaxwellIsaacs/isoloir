@@ -1,0 +1,30 @@
+#+TITLE: Design Rules
+#+AUTHOR: max
+# Living document. Agents: these rules are BINDING for any frontend/UI work,
+# and they override generic taste. The images in this directory show the
+# target aesthetic; these rules constrain it further.
+
+* Hard rules
+
+** No bar separators
+Do not use vertical bar characters as separators in UI copy, headers,
+footers, or metadata lines (no =a | b | c=). Really, really avoid them.
+Use whitespace, line breaks, or a middot at most.
+
+** No dashes between clauses in copy
+Do not join clauses with em/en dashes in interface copy. Write two
+sentences, or use a comma. (Code comments are fine.)
+
+** No AI-looking bullshit
+Ill-defined but you know it when you see it. Avoid the default "AI slop"
+look and voice:
+- purple/indigo gradients on everything, glassmorphism, glow shadows
+- emoji sprinkled into headings and buttons
+- copy like "Elevate your workflow", "seamless", "powerful", "unleash"
+- hero sections with three feature cards and rocket ships
+- gratuitous animation on load
+When in doubt, make it plainer, denser, and more editorial. Look at the
+images in this directory; they are the taste reference.
+
+* Notes
+Rules get added over time. Latest rule wins on conflict.

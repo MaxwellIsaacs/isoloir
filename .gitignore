@@ -1,0 +1,19 @@
+node_modules/
+dist/
+build/
+.vite/
+data/
+*.db
+*.db-shm
+*.db-wal
+playwright-report/
+test-results/
+.cache/
+.direnv/
+result
+# gosplan workers must not leave these behind; ignoring them keeps them out of commits
+DONE.md
+TESTS.md
+BLOCKED.md
+VERIFICATION.md
+*-handoff.md

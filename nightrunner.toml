@@ -1,0 +1,38 @@
+# Sealed gate configuration, read by `gosplan verify` from the BASE commit of a run
+# (never from a task's worktree). This file is locked: no task may change it.
+#
+# gosplan verifies every task in a clean git export with a fresh HOME and no
+# node_modules. gates/run.sh enters the flake dev shell, installs dependencies
+# once per export, and runs the stage. The test stage also runs every
+# gates/<task>.gate.sh present in the tree, so each task's acceptance gate keeps
+# running for every later task.
+#
+# Quoting rule: double-quoted TOML strings with no double quotes or backslashes inside.
+
+[verify]
+test = "bash gates/run.sh test"
+lint = "bash gates/run.sh lint"
+build = "bash gates/run.sh build"
+
+[verify.timeouts]
+# Cold npm ci is about two minutes here. The full suite ends near 15 minutes late in
+# the run (vitest with real proofs, Playwright with in-browser proving, all task gates).
+test_seconds = 3000
+lint_seconds = 900
+build_seconds = 1500
+
+[verify.locked]
+# On top of gosplan's defaults (nightrunner.toml, CLAUDE.md, .claude/**, .mcp.json, .gitattributes).
+paths = ["gates/run.sh", "flake.nix", "flake.lock", "docs/SPEC.md", "legacy/**", "design/**"]
+
+[retry]
+max_attempts = 3
+
+[tests]
+location_hint = "colocated *.test.ts (vitest), e2e/*.spec.ts (Playwright, headless Chromium), gates/*.gate.sh"
+audit_globs = ["packages/**/*.test.ts", "apps/**/*.test.ts", "apps/**/*.test.tsx", "e2e/**/*.spec.ts"]
+
+[handoff]
+push = false
+open_pr = false
+pr_base = "master"
