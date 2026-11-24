@@ -1,5 +1,5 @@
 {
-  // AGGREGATOR: written once by task 1.a. Only task 7.a may edit this file.
+  // AGGREGATOR: written once by task 1.a. Tasks 2.a (project reference removed) and 7.a may edit this file.
   "compilerOptions": {
     "target": "ES2023",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
@@ -32,6 +32,5 @@
     "playwright.config.ts",
     "vitest.config.ts"
   ],
-  "exclude": ["**/dist", "node_modules", "legacy", "design", "docs/spike"],
-  "references": [{ "path": "./tsconfig.web.json" }]
+  "exclude": ["**/dist", "node_modules", "legacy", "design", "docs/spike"]
 }

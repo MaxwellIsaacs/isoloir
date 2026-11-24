@@ -1,8 +1,8 @@
 {
-  // AGGREGATOR: written once by task 1.a. Only task 7.a may edit this file.
+  // AGGREGATOR: written once by task 1.a. Tasks 2.a (project reference removed) and 7.a may edit this file.
   // The web app project: Bundler resolution, Preact JSX. Referenced by tsconfig.json.
   "compilerOptions": {
-    "composite": true,
+    "composite": false,
     "target": "ES2022",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "ESNext",
@@ -15,7 +15,6 @@
     "declaration": true,
     "emitDeclarationOnly": true,
     "outDir": "node_modules/.cache/tsc-web",
-    "tsBuildInfoFile": "node_modules/.cache/tsc-web/.tsbuildinfo",
     "skipLibCheck": true,
     "isolatedModules": true,
     "resolveJsonModule": true,

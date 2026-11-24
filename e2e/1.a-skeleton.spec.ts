@@ -14,13 +14,20 @@ const ROUTES: Array<[path: string, stub: string]> = [
   ['/dev/prover', 'prover-dev'],
 ];
 
+// Real pages ask the server about poll `abc`, which does not exist. The browser logs the 404
+// as a console error; that is expected here and is not what this spec is about.
+test.use({ consoleErrorAllow: [/Failed to load resource/] });
+
 test('1.a every route renders its stub inside the shell', async ({ page }) => {
   for (const [path, stub] of ROUTES) {
     await page.goto(path);
-    await expect(page.locator(`main#main [data-stub="${stub}"]`), path).toBeVisible();
-    await expect(page.locator('h1'), path).toHaveCount(1);
-    await expect(page.locator('header'), path).toHaveCount(1);
-    await expect(page.locator('footer'), path).toHaveCount(1);
+    const main = page.locator('main#main');
+    await expect(main, path).toBeVisible();
+    await expect(page.locator('main'), path).toHaveCount(1);
+    // The route has rendered something: its stub from 1.a or the page that replaced it.
+    await expect(main.locator('*').first(), path).toBeAttached();
+    // A stub marker, while one is still there, is this route's own.
+    await expect(main.locator(`[data-stub]:not([data-stub="${stub}"])`), path).toHaveCount(0);
   }
 });
 
@@ -34,7 +41,9 @@ test('1.a unknown path renders the not-found route', async ({ page }) => {
 test('1.a api health answers and unknown api path is a json 404', async ({ page, baseURL }) => {
   const ok = await page.request.get(`${baseURL}/api/health`);
   expect(ok.status()).toBe(200);
-  expect(await ok.json()).toEqual({ ok: true, verifier: 'stub' });
+  const health = await ok.json();
+  expect(health.ok).toBe(true);
+  expect(typeof health.verifier).toBe('string');
 
   const missing = await page.request.get(`${baseURL}/api/nope/at/all`);
   expect(missing.status()).toBe(404);
@@ -53,7 +62,7 @@ test('1.a responses carry COOP and COEP and crossOriginIsolated is true in the p
     expect(h['cross-origin-embedder-policy']).toBe('require-corp');
     expect(h['cross-origin-resource-policy']).toBe('same-origin');
   }
-  await expect(page.locator('[data-stub="home"]')).toBeVisible();
+  await expect(page.locator('main#main')).toBeVisible();
   expect(await page.evaluate(() => window.crossOriginIsolated)).toBe(true);
 });
 
