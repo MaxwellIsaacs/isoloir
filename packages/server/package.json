@@ -1,0 +1,20 @@
+{
+  "//": "AGGREGATOR: written once by task 1.a. Only task 7.a may edit this file.",
+  "name": "@sealed/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "@resvg/resvg-wasm": "2.6.2",
+    "hono": "4.13.21",
+    "qrcode-generator": "2.0.4",
+    "@sealed/protocol": "0.1.0",
+    "@sealed/zk": "0.1.0"
+  }
+}

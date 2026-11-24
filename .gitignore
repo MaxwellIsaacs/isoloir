@@ -17,3 +17,10 @@ TESTS.md
 BLOCKED.md
 VERIFICATION.md
 *-handoff.md
+# build and test output of the 1.a rigs
+*.tsbuildinfo
+coverage/
+node_modules/.vite/
+node_modules/.cache/
+blob-report/
+.vitest/

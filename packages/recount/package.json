@@ -1,0 +1,18 @@
+{
+  "//": "AGGREGATOR: written once by task 1.a. Only task 7.a may edit this file.",
+  "name": "@sealed/recount",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/cli.js",
+  "bin": {
+    "sealed-recount": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@sealed/protocol": "0.1.0",
+    "@sealed/zk": "0.1.0"
+  }
+}
