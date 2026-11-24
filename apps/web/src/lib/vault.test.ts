@@ -1,7 +1,12 @@
-import { describe, expect, it } from 'vitest';
-import { makeReceipt } from '@sealed/protocol/testing';
+import { describe, expect, it, vi } from 'vitest';
+import { makeReceipt } from '../../../../packages/protocol/src/testing/index.js';
 import { buildAdminFragment, buildInviteFragment, parseFragment } from './fragment.js';
 import { VaultUnavailable, createVault } from './vault.js';
+
+// `npm test` runs before the build, so the package entry points (which point at dist) do not
+// exist yet. Tests read the protocol sources directly, and the module under test gets the
+// same source module for '@sealed/protocol/core'.
+vi.mock('@sealed/protocol/core', () => import('../../../../packages/protocol/src/core/index.js'));
 
 class MemoryStorage implements Storage {
   private m = new Map<string, string>();

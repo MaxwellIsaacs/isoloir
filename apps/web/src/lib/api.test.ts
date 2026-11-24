@@ -1,7 +1,17 @@
-import { describe, expect, it } from 'vitest';
-import { SealedError } from '@sealed/protocol/core';
-import { makeCheckpoint, makePoll, makeReceipt, makeResults } from '@sealed/protocol/testing';
+import { describe, expect, it, vi } from 'vitest';
+import { SealedError } from '../../../../packages/protocol/src/core/index.js';
+import {
+  makeCheckpoint,
+  makePoll,
+  makeReceipt,
+  makeResults,
+} from '../../../../packages/protocol/src/testing/index.js';
 import { createApi } from './api.js';
+
+// `npm test` runs before the build, so the package entry points (which point at dist) do not
+// exist yet. Tests read the protocol sources directly, and the module under test gets the
+// same source module for '@sealed/protocol/core'.
+vi.mock('@sealed/protocol/core', () => import('../../../../packages/protocol/src/core/index.js'));
 
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
