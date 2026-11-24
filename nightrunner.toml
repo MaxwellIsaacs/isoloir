@@ -15,9 +15,11 @@ lint = "bash gates/run.sh lint"
 build = "bash gates/run.sh build"
 
 [verify.timeouts]
-# Cold npm ci is about two minutes here. The full suite ends near 15 minutes late in
-# the run (vitest with real proofs, Playwright with in-browser proving, all task gates).
-test_seconds = 3000
+# Cold npm ci is about two minutes here. The full suite is expected near 15 to 40 minutes
+# late in the run (vitest with real proofs, Playwright with in-browser proving in two
+# projects, 33 task gates) and slower when a second task is working beside it. The limit
+# is generous on purpose: a timeout throws a whole attempt away.
+test_seconds = 5400
 lint_seconds = 900
 build_seconds = 1500
 

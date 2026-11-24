@@ -23,17 +23,30 @@ if [ -z "${SEALED_IN_SHELL:-}" ]; then
   cache="${SEALED_CACHE_DIR:-/tmp/sealed-gate-cache-$(id -u)}"
   mkdir -p "$cache/npm" "$cache/bb-crs" "$cache/xdg"
   export SEALED_CACHE_DIR="$cache" SEALED_IN_SHELL=1
-  if command -v nix >/dev/null 2>&1; then
+  # gosplan may be started from a service with a minimal PATH (that is how the old
+  # voterchain verifier died: `which` was not on the unit's PATH). Look for nix in
+  # the usual NixOS places before giving up.
+  nix_bin="$(command -v nix 2>/dev/null || true)"
+  if [ -z "$nix_bin" ]; then
+    for cand in /run/current-system/sw/bin/nix /nix/var/nix/profiles/default/bin/nix "$HOME/.nix-profile/bin/nix"; do
+      if [ -x "$cand" ]; then nix_bin="$cand"; break; fi
+    done
+  fi
+  if [ -n "$nix_bin" ]; then
     # Evaluate the flake from a copy that holds only flake.nix and flake.lock, so
     # nix never copies node_modules or build output into the store.
     flake_dir="$(mktemp -d)"
     trap 'rm -rf "$flake_dir"' EXIT
     cp flake.nix flake.lock "$flake_dir/"
-    XDG_CACHE_HOME="$cache/xdg" nix --extra-experimental-features 'nix-command flakes' \
+    XDG_CACHE_HOME="$cache/xdg" "$nix_bin" --extra-experimental-features 'nix-command flakes' \
       develop "path:$flake_dir" --command bash "$root/gates/run.sh" "$@"
     exit $?
   fi
-  echo "gates/run.sh: nix not found, using the tools on PATH (not reproducible)" >&2
+  if [ "${SEALED_ALLOW_HOST_TOOLS:-}" != 1 ]; then
+    echo "gates/run.sh: nix not found. Install nix, or set SEALED_ALLOW_HOST_TOOLS=1 to use node and npm from PATH (not reproducible)." >&2
+    exit 1
+  fi
+  echo "gates/run.sh: SEALED_ALLOW_HOST_TOOLS=1, using the tools on PATH (not reproducible)" >&2
 fi
 
 export npm_config_cache="$SEALED_CACHE_DIR/npm"

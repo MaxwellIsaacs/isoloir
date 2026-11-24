@@ -234,14 +234,17 @@ Rules that keep parallel tasks from colliding (gosplan merges every task branch)
   `.gitattributes`, `legacy/**`, `design/**`, `docs/SPEC.md`.
 - **Never create `DONE.md`, `TESTS.md`, handoff files** or anything outside the task's scope.
 - **Only 1.a writes `package.json` files and `package-lock.json`.** Later tasks must not add
-  dependencies. If something is missing, use what is installed or write it.
+  dependencies. If something is missing, use what is installed or write it. The two tasks that
+  run alone with a wide scope (7.a, 10.a) may edit `package.json` scripts, and may change a
+  dependency only when a defect cannot be fixed any other way, with the reason in the commit.
 - Aggregators are written once by 1.a and plugged into by file, never edited:
   `apps/web/src/app.tsx` lazy-loads `apps/web/src/routes/<name>/index.tsx`;
   `packages/server/src/app.ts` calls `register(app, ctx)` from `packages/server/src/routes/<name>.ts`.
 - Each task writes exactly one gate script `gates/<task>.gate.sh` (for example
   `gates/3.c.gate.sh`). `gates/run.sh` runs every gate script present in the tree, after the
   normal suites. A gate script is plain bash, `set -euo pipefail`, runs from the repo root, uses
-  only tools from the dev shell, takes under 10 minutes (10.a: 15), and exits non-zero on any failure.
+  only tools from the dev shell, takes under 10 minutes (10.a: 15), never calls `gates/run.sh`, `npm test` or `npm run e2e`, and
+  exits non-zero on any failure.
   A later task may fix an earlier gate only when the gate is wrong, never to weaken it, and must
   say so in the commit message.
 
