@@ -1,0 +1,15 @@
+{
+  "bb": "5.3.0",
+  "bytecode_sha256": "3c46083d589ba6b8e78e5ab8fe72d0def8b10dea008019fc87e497f5cbe5e940",
+  "circuit": "sealed_ballot",
+  "depth": 16,
+  "noir": "1.0.0",
+  "public_inputs": [
+    "voter_root",
+    "scope",
+    "nullifier",
+    "signal"
+  ],
+  "source_sha256": "211c000a41b348b5e0395f49de6422e103930cb39ddce2519bd1f7d56ecf490e",
+  "vk_sha256": "a5ddfaf901c71fe11566b8702ce9c54a4bdf29dab42d3f2f7bb1f5140e33b251"
+}

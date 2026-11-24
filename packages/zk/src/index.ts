@@ -1,1 +1,1 @@
-export const MODULE = 'zk';
+export * from './node.js';
