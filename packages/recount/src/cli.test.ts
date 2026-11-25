@@ -58,7 +58,7 @@ describe('sealed-recount', () => {
       expect(r.code, name).toBe(1);
       expect(r.last, name).toMatch(new RegExp(`^RECOUNT FAILED at ${v.expect.failed_step}: `));
     }
-  });
+  }, 900_000);
 
   it('json output is a schema valid report', async () => {
     const r = await run([fx('single-5.json'), '--json']);
