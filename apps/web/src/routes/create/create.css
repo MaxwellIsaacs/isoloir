@@ -1,0 +1,56 @@
+.create {
+  display: grid;
+  gap: var(--spacing-fluid-sm);
+  max-width: var(--measure);
+}
+.create__question,
+.create__option {
+  display: grid;
+  gap: 4px;
+}
+.create__options {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.create__legend {
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.create__count {
+  justify-self: end;
+  color: var(--color-muted);
+}
+.create__add {
+  justify-self: start;
+}
+.create__stack {
+  display: grid;
+  gap: var(--spacing-fluid-sm);
+}
+.create__extra {
+  display: grid;
+  gap: var(--spacing-fluid-xs);
+  padding: var(--spacing-fluid-xs);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+.create__kind {
+  display: grid;
+  gap: var(--spacing-fluid-xs);
+  justify-items: start;
+}
+.create__submit {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.create__problem {
+  max-width: var(--measure);
+}

@@ -1,0 +1,58 @@
+.home {
+  display: grid;
+  gap: var(--spacing-fluid-xl);
+}
+.home .pagehead {
+  margin-bottom: 0;
+}
+.home__claims {
+  display: grid;
+  gap: var(--spacing-fluid-sm);
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  margin: 0;
+  padding: var(--spacing-fluid-sm) 0 0;
+  border-top: 1px solid var(--color-line);
+  list-style: none;
+}
+.home__claims li {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.home__claims .label {
+  color: var(--color-muted);
+}
+.home__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-fluid-xs) var(--spacing-fluid-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+}
+.home__polls {
+  display: grid;
+  gap: var(--spacing-fluid-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home__poll {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px var(--spacing-fluid-sm);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-line);
+}
+.home__poll a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+}

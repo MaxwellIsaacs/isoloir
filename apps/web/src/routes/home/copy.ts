@@ -1,0 +1,14 @@
+export const copy = {
+  statement: 'Ask a question. Share a link. Count it honestly.',
+  claims: [
+    { label: 'Accounts', text: 'No accounts.' },
+    { label: 'Secrecy', text: 'Ballots stay sealed until the poll closes.' },
+    { label: 'Counting', text: 'Anyone can recount the result.' },
+  ],
+  how: 'How it works',
+  honest: 'What it protects and what it does not',
+  yours: 'Your polls',
+  manage: 'Manage',
+  ballot: 'Open ballot',
+  unnamed: 'A poll on this browser',
+} as const;

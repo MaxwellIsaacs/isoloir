@@ -1,9 +1,15 @@
-// Stub from task 1.a. The owning task replaces this file.
+import { PageHead, useDocumentTitle } from '../../ui';
+import { CreateForm } from './create-form';
+
+export { CreateForm } from './create-form';
+
+/** The create form on its own page, at /new. */
 export default function Route() {
+  useDocumentTitle('New poll');
   return (
     <>
-      <h1>Create a poll</h1>
-      <p data-stub="create">Not built yet.</p>
+      <PageHead label="New poll" title="Ask a question" />
+      <CreateForm />
     </>
   );
 }
