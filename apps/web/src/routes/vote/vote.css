@@ -1,0 +1,107 @@
+.vote {
+  display: grid;
+  gap: var(--spacing-fluid-md);
+  max-width: var(--measure);
+  margin-inline: auto;
+  padding-block: var(--spacing-fluid-md);
+}
+.vote__q {
+  font-size: var(--text-heading-lg);
+}
+.vote__section {
+  display: grid;
+  gap: var(--spacing-fluid-xs);
+  min-width: 0;
+}
+.vote__prompt {
+  font-family: var(--font-serif);
+  font-size: var(--text-heading);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.vote__options {
+  display: grid;
+  gap: var(--spacing-fluid-xs);
+  min-width: 0;
+}
+.vote__item {
+  display: grid;
+  gap: 6px;
+}
+.vote__moves {
+  display: flex;
+  gap: var(--spacing-fluid-xs);
+}
+.vote__undo {
+  display: grid;
+  gap: var(--spacing-fluid-xs);
+}
+.vote__undo-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-fluid-sm);
+}
+.vote__line {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  overflow: hidden;
+  background: var(--color-line);
+}
+.vote__line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-ink);
+  transform-origin: left center;
+  animation: vote-line 4s linear forwards;
+}
+@keyframes vote-line {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+.vote__sealing {
+  display: grid;
+  gap: 6px;
+}
+.vote__done {
+  display: grid;
+  gap: var(--spacing-fluid-sm);
+}
+.vote__done-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-heading-lg);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.vote__choice {
+  display: grid;
+  gap: 4px;
+  padding: var(--spacing-fluid-sm);
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius);
+}
+.vote__choice-answer {
+  font-family: var(--font-serif);
+  font-size: var(--text-heading);
+  line-height: 1.1;
+}
+.vote__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-fluid-xs);
+}
+.vote__notice-actions {
+  margin-top: var(--spacing-fluid-xs);
+}
+.vote__foot {
+  padding-top: var(--spacing-fluid-sm);
+  border-top: 1px solid var(--color-line);
+}
+.vote__foot a {
+  color: var(--color-muted);
+}
