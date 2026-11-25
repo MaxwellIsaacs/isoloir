@@ -1,0 +1,124 @@
+.results {
+  display: grid;
+  gap: var(--spacing-fluid-lg);
+  align-content: start;
+  min-height: 100vh;
+  min-height: 100svh;
+  min-width: 0;
+}
+.results__section {
+  display: grid;
+  gap: var(--spacing-fluid-sm);
+  min-width: 0;
+}
+.results__statement {
+  overflow-wrap: anywhere;
+}
+.results__rule {
+  max-width: var(--measure);
+}
+.results__skeleton {
+  display: grid;
+  gap: var(--spacing-fluid-md);
+}
+.results__skeleton-head {
+  min-height: 12rem;
+}
+.results__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.results__headline {
+  font-family: var(--font-serif);
+  font-size: var(--text-heading);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.results__qlabel {
+  color: var(--color-muted);
+}
+.results__bars {
+  display: grid;
+  gap: var(--spacing-fluid-sm);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.results__bars > li {
+  min-width: 0;
+}
+.results__bars .bar__label {
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+.results__bars .bar__figures {
+  flex-wrap: wrap;
+}
+.results__bars .bar[data-winner='true'] .bar__label {
+  font-weight: 600;
+}
+.results__bars .bar[data-winner='true'] .bar__track {
+  border-width: 2px;
+}
+.results__bars .bar[data-out='true'] .bar__label {
+  color: var(--color-muted);
+}
+.results__rounds {
+  display: grid;
+  gap: var(--spacing-fluid-xs);
+  padding: var(--spacing-fluid-sm);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+.results__round-counts {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.results__round-counts li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  overflow-wrap: anywhere;
+}
+.results__round-counts li[data-out='true'] {
+  color: var(--color-muted);
+}
+.results__turnout {
+  display: grid;
+  gap: 4px;
+}
+.results__verified {
+  display: grid;
+  gap: var(--spacing-fluid-sm);
+  padding: var(--spacing-fluid-sm);
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius);
+}
+.results__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: var(--spacing-fluid-xs) var(--spacing-fluid-sm);
+  margin: 0;
+}
+.results__facts > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.results__facts dt {
+  color: var(--color-muted);
+}
+.results__facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.results__bars .bar__fill {
+  transition-property: width;
+}
