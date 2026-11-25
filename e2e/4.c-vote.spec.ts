@@ -315,7 +315,7 @@ test.describe('ballot page', () => {
     expect(page.url()).not.toContain(token);
   });
 
-  test('4.c each failure state shows its own message', async ({ page, context }) => {
+  test('4.c each failure state shows its own message', async ({ context }) => {
     const err = (status: number, code: ErrorCode, headers: Record<string, string> = {}) => () => ({
       status,
       headers,
