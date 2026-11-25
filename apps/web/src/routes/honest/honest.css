@@ -1,0 +1,11 @@
+/* Keep lines under 75 characters on wide screens. */
+.honest .prose {
+  max-width: min(var(--measure), 56ch);
+}
+/* The accent colour on the current nav link is below 4.5:1 on paper. On this page the link uses ink and keeps its underline. */
+body:has(.honest) .shell__nav a[aria-current='page'] {
+  color: var(--color-ink);
+}
+.honest .pagehead__lede {
+  max-width: min(var(--measure), 56ch);
+}
