@@ -1,0 +1,20 @@
+{
+  "srsSize": 131072,
+  "files": [
+    {
+      "name": "g1_compressed.dat",
+      "length": 4194304,
+      "sha256": "fad8203ae1fd103658d4bb33b2b4cf126a28352b5de4684737cff23cc15fb94b"
+    },
+    {
+      "name": "g2.dat",
+      "length": 128,
+      "sha256": "01797bfc4de5a96f0e516a9ea4537d18786dc30cb991aca4274c95822b69c32f"
+    },
+    {
+      "name": "grumpkin_g1_v2.dat",
+      "length": 4194304,
+      "sha256": "64236c9455e75aeea77a94587ea607eed2e978d2609a421d66bf10bb9698b8fd"
+    }
+  ]
+}
