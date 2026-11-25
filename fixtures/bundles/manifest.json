@@ -1,0 +1,316 @@
+{
+  "circuit": {
+    "bb": "5.3.0",
+    "bytecode_sha256": "3c46083d589ba6b8e78e5ab8fe72d0def8b10dea008019fc87e497f5cbe5e940",
+    "noir": "1.0.0",
+    "vk_sha256": "a5ddfaf901c71fe11566b8702ce9c54a4bdf29dab42d3f2f7bb1f5140e33b251"
+  },
+  "clock": "2026-01-15T12:34:00.000Z",
+  "fixtures": {
+    "bad-chain.json": {
+      "expect": {
+        "ballots": 5,
+        "entries": 14,
+        "failed_step": "chain",
+        "ok": false,
+        "poll_id": "a1b2c3d4e5f6g7h8",
+        "roll": 5,
+        "sealed": false,
+        "steps": [
+          "format",
+          "chain"
+        ]
+      },
+      "sha256": "d712f634b1eef01ac35f368e458c68c85de3a380f2e994d674a5a99ec8dc8c05"
+    },
+    "bad-checkpoint.json": {
+      "expect": {
+        "ballots": 5,
+        "entries": 14,
+        "failed_step": "checkpoint",
+        "ok": false,
+        "poll_id": "a1b2c3d4e5f6g7h8",
+        "roll": 5,
+        "sealed": false,
+        "steps": [
+          "format",
+          "chain",
+          "checkpoint"
+        ]
+      },
+      "sha256": "42c5d943b323d955f9aa7ade4324e6b8228c5eded9fc28df7ea8c50a503e3671"
+    },
+    "bad-proof.json": {
+      "expect": {
+        "ballots": 5,
+        "entries": 14,
+        "failed_step": "proofs",
+        "ok": false,
+        "poll_id": "a1b2c3d4e5f6g7h8",
+        "roll": 5,
+        "sealed": false,
+        "steps": [
+          "format",
+          "chain",
+          "checkpoint",
+          "structure",
+          "circuit",
+          "roll",
+          "signatures",
+          "proofs"
+        ]
+      },
+      "sha256": "8f87fc82f422d0fe183dd325ec549b0fd0da57f4e888cfebaf1fd09cbb33230f"
+    },
+    "bad-root.json": {
+      "expect": {
+        "ballots": 5,
+        "entries": 14,
+        "failed_step": "roll",
+        "ok": false,
+        "poll_id": "a1b2c3d4e5f6g7h8",
+        "roll": 5,
+        "sealed": false,
+        "steps": [
+          "format",
+          "chain",
+          "checkpoint",
+          "structure",
+          "circuit",
+          "roll"
+        ]
+      },
+      "sha256": "3acb3c7c2a4f07e7c0a866bc2970c5aa089173925bbedad82ab59f537f311f3c"
+    },
+    "bad-sig.json": {
+      "expect": {
+        "ballots": 5,
+        "entries": 14,
+        "failed_step": "signatures",
+        "ok": false,
+        "poll_id": "a1b2c3d4e5f6g7h8",
+        "roll": 5,
+        "sealed": false,
+        "steps": [
+          "format",
+          "chain",
+          "checkpoint",
+          "structure",
+          "circuit",
+          "roll",
+          "signatures"
+        ]
+      },
+      "sha256": "86d52f7ede0ac783f2c356a69a234021e66543259039001fdaa5d137d5f85c67"
+    },
+    "bad-tally.json": {
+      "expect": {
+        "ballots": 5,
+        "entries": 14,
+        "failed_step": "tally",
+        "ok": false,
+        "poll_id": "a1b2c3d4e5f6g7h8",
+        "roll": 5,
+        "sealed": false,
+        "steps": [
+          "format",
+          "chain",
+          "checkpoint",
+          "structure",
+          "circuit",
+          "roll",
+          "signatures",
+          "proofs",
+          "nullifiers",
+          "seal_key",
+          "decrypt",
+          "tally"
+        ]
+      },
+      "sha256": "831e83e986a6ad27b0231b6750c9b03e4b729525825256d48b45c00db65a1f34"
+    },
+    "dropped-ballot.json": {
+      "expect": {
+        "ballots": 4,
+        "entries": 13,
+        "failed_step": "tally",
+        "ok": false,
+        "poll_id": "a1b2c3d4e5f6g7h8",
+        "roll": 5,
+        "sealed": false,
+        "steps": [
+          "format",
+          "chain",
+          "checkpoint",
+          "structure",
+          "circuit",
+          "roll",
+          "signatures",
+          "proofs",
+          "nullifiers",
+          "seal_key",
+          "decrypt",
+          "tally"
+        ]
+      },
+      "sha256": "19a8608e2a43f4726c91b2dd53148ce2d1e09db92efb4bdd12cfd696c9c32bd3"
+    },
+    "dup-nullifier.json": {
+      "expect": {
+        "ballots": 6,
+        "entries": 15,
+        "failed_step": "structure",
+        "ok": false,
+        "poll_id": "a1b2c3d4e5f6g7h8",
+        "roll": 5,
+        "sealed": false,
+        "steps": [
+          "format",
+          "chain",
+          "checkpoint",
+          "structure"
+        ]
+      },
+      "sha256": "e3d4a6222acabe4d90e061e80a831f7b5a7d975cf53320dc5e863d4a4f8640c3"
+    },
+    "ranked-4.json": {
+      "expect": {
+        "ballots": 4,
+        "entries": 12,
+        "failed_step": null,
+        "ok": true,
+        "poll_id": "b2c3d4e5f6g7h8j9",
+        "roll": 4,
+        "sealed": false,
+        "steps": [
+          "format",
+          "chain",
+          "checkpoint",
+          "structure",
+          "circuit",
+          "roll",
+          "signatures",
+          "proofs",
+          "nullifiers",
+          "seal_key",
+          "decrypt",
+          "tally"
+        ],
+        "tally": {
+          "counted": 4,
+          "counts": [
+            [
+              1,
+              1,
+              2
+            ]
+          ],
+          "spoiled": 0
+        }
+      },
+      "sha256": "23b1f40a03525e8e1c0709bb4b00cfd2c62b6852ffe92d1104d4d3993d3f1b8f"
+    },
+    "revote-3.json": {
+      "expect": {
+        "ballots": 3,
+        "entries": 11,
+        "failed_step": null,
+        "ok": true,
+        "poll_id": "c3d4e5f6g7h8j9k1",
+        "roll": 3,
+        "sealed": false,
+        "steps": [
+          "format",
+          "chain",
+          "checkpoint",
+          "structure",
+          "circuit",
+          "roll",
+          "signatures",
+          "proofs",
+          "nullifiers",
+          "seal_key",
+          "decrypt",
+          "tally"
+        ],
+        "tally": {
+          "counted": 3,
+          "counts": [
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "spoiled": 0
+        }
+      },
+      "sha256": "fb2434a22344a60ce5fccb1763db7ccba7b315fced5ef01a52aa2695091428aa"
+    },
+    "sealed-2.json": {
+      "expect": {
+        "ballots": 2,
+        "entries": 6,
+        "failed_step": null,
+        "ok": true,
+        "poll_id": "d4e5f6g7h8j9k1m2",
+        "roll": 2,
+        "sealed": true,
+        "steps": [
+          "format",
+          "chain",
+          "checkpoint",
+          "structure",
+          "circuit",
+          "roll",
+          "signatures",
+          "proofs",
+          "nullifiers"
+        ]
+      },
+      "sha256": "443c98ac45eefb438e72e69e188f6a8e9029a04551e2ab9f61aac7ded20a4e17"
+    },
+    "single-5.json": {
+      "expect": {
+        "ballots": 5,
+        "entries": 14,
+        "failed_step": null,
+        "ok": true,
+        "poll_id": "a1b2c3d4e5f6g7h8",
+        "roll": 5,
+        "sealed": false,
+        "steps": [
+          "format",
+          "chain",
+          "checkpoint",
+          "structure",
+          "circuit",
+          "roll",
+          "signatures",
+          "proofs",
+          "nullifiers",
+          "seal_key",
+          "decrypt",
+          "tally"
+        ],
+        "tally": {
+          "counted": 5,
+          "counts": [
+            [
+              3,
+              1,
+              1
+            ]
+          ],
+          "spoiled": 0
+        }
+      },
+      "sha256": "68ac31c4c2f84cad6de7ce3f9d77e9b2b29eb27933bc8699c93d665dd8238285"
+    }
+  },
+  "format": "sealed-fixtures/v1",
+  "server_key": {
+    "key_id": "a4922ee234ffb63e",
+    "pk": "EurBOIDNBTIRENlzZ1_p_ueZD1G9tIB-9nk-nw0pqB4"
+  }
+}
