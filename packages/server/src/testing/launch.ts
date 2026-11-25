@@ -1,5 +1,5 @@
 // Test-only launcher: starts the real server with parameters that cannot come from the environment.
-// Usage: node dist/testing/launch.js '<json>' where json is {artifactDir?: string, tamperedVector?: boolean}.
+// Usage: node --import tsx src/testing/launch.ts '<json>' (or node dist/testing/launch.js '<json>') where json is {artifactDir?: string, tamperedVector?: boolean}.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { SelfTestVector } from '@sealed/zk/node';

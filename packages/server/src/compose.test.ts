@@ -4,7 +4,16 @@ import { createServer, connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
+
+// `npm test` runs before the build, so the package entry points (which point at dist) do not
+// exist yet. The code under test gets the sources of the same modules instead.
+vi.mock('@sealed/protocol/core', () => import('../../protocol/src/core/index.js'));
+vi.mock('@sealed/protocol/crypto', () => import('../../protocol/src/crypto/index.js'));
+vi.mock('@sealed/protocol/log', () => import('../../protocol/src/log/index.js'));
+vi.mock('@sealed/protocol/testing', () => import('../../protocol/src/testing/index.js'));
+vi.mock('@sealed/zk/node', () => import('../../zk/src/node.js'));
+
 import type { SelfTestVector } from '@sealed/zk/node';
 import { compose } from './compose.js';
 import { loadConfig } from './config.js';
@@ -12,7 +21,10 @@ import { loadConfig } from './config.js';
 const here = dirname(fileURLToPath(import.meta.url));
 const pkg = join(here, '..');
 const artifacts = join(pkg, '..', 'zk', 'artifacts');
-const launcher = join(pkg, 'dist', 'testing', 'launch.js');
+const root = join(pkg, '..', '..');
+// The launcher runs from source through tsx (which follows the root tsconfig paths), because
+// `npm test` runs before any dist exists.
+const launcher = join(here, 'testing', 'launch.ts');
 
 const dirs: string[] = [];
 function tmp(): string {
@@ -52,11 +64,11 @@ function copyArtifacts(): string {
   return dir;
 }
 
-/** Runs the built server through the test launcher and waits for it to exit. */
+/** Runs the server through the test launcher and waits for it to exit. */
 async function runLauncher(arg: object): Promise<{ code: number | null; stderr: string; port: number; listened: boolean }> {
-  if (!existsSync(launcher)) throw new Error(`${launcher} is missing: run npm run build first`);
   const port = await freePort();
-  const child = spawn(process.execPath, [launcher, JSON.stringify(arg)], {
+  const child = spawn(process.execPath, ['--import', 'tsx', launcher, JSON.stringify(arg)], {
+    cwd: root,
     env: { ...process.env, SEALED_PORT: String(port), SEALED_HOST: '127.0.0.1', SEALED_DATA_DIR: tmp() },
     stdio: ['ignore', 'ignore', 'pipe'],
   });
@@ -107,6 +119,7 @@ describe('compose', () => {
     expect(r.listened).toBe(false);
     expect(await refused(r.port)).toBe(true);
     expect(r.stderr).toContain('"event":"fatal"');
+    expect(r.stderr).toMatch(/circuit artifact/);
   });
 
   it('the server exits non zero when the self test vector is tampered with', async () => {
@@ -117,5 +130,6 @@ describe('compose', () => {
     expect(r.listened).toBe(false);
     expect(await refused(r.port)).toBe(true);
     expect(r.stderr).toContain('"event":"fatal"');
+    expect(r.stderr).toMatch(/self ?test|does not verify/i);
   });
 });

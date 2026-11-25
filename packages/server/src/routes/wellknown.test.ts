@@ -1,4 +1,13 @@
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
+
+// `npm test` runs before the build, so the package entry points (which point at dist) do not
+// exist yet. The code under test gets the sources of the same modules instead.
+vi.mock('@sealed/protocol/core', () => import('../../../protocol/src/core/index.js'));
+vi.mock('@sealed/protocol/crypto', () => import('../../../protocol/src/crypto/index.js'));
+vi.mock('@sealed/protocol/log', () => import('../../../protocol/src/log/index.js'));
+vi.mock('@sealed/protocol/testing', () => import('../../../protocol/src/testing/index.js'));
+vi.mock('@sealed/zk/node', () => import('../../../zk/src/node.js'));
+
 import { fromB64u, keyIdOf } from '@sealed/protocol/core';
 import { createApp } from '../app.js';
 import { closeSharedVerifier, makeTestCtx } from '../testing/harness.js';

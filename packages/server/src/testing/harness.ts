@@ -1,5 +1,15 @@
 // Test-only helpers for the route tasks. Everything here is real: a real store on a temp
 // directory, the real verifier, real commitments, real proofs. There is no fake backend.
+//
+// `npm test` runs before the build, so '@sealed/protocol/*' and '@sealed/zk/node' (whose package
+// exports point at dist) do not resolve yet. A test file that imports this harness, or any server
+// module, maps them to the sources at its top (paths relative to the test file):
+//   vi.mock('@sealed/protocol/core', () => import('../../../protocol/src/core/index.js'));
+//   vi.mock('@sealed/protocol/crypto', () => import('../../../protocol/src/crypto/index.js'));
+//   vi.mock('@sealed/protocol/log', () => import('../../../protocol/src/log/index.js'));
+//   vi.mock('@sealed/protocol/testing', () => import('../../../protocol/src/testing/index.js'));
+//   vi.mock('@sealed/zk/node', () => import('../../../zk/src/node.js'));
+// A spawned server runs from source with `node --import tsx`, cwd at the repo root.
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
