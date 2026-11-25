@@ -1,5 +1,8 @@
 import type { Hono } from 'hono';
+import { toB64u } from '@sealed/protocol/core';
 import type { Ctx } from '../context.js';
 
-// Stub from task 1.a. The owning task fills in register (and may add start and stop).
-export function register(_app: Hono, _ctx: Ctx): void {}
+export function register(app: Hono, ctx: Ctx): void {
+  const body = { key_id: ctx.signer.keyId, pk: toB64u(ctx.signer.pk), alg: 'ed25519' as const };
+  app.get('/.well-known/sealed-key.json', (c) => c.json(body));
+}

@@ -1,13 +1,19 @@
 import { serve } from '@hono/node-server';
+import { realpathSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
+import { fileURLToPath } from 'node:url';
 import { createApp, routeModules } from './app.js';
-import { compose } from './compose.js';
+import { compose, type ComposeParams } from './compose.js';
 import { loadConfig } from './config.js';
 import { log } from './logger.js';
 
-async function main(): Promise<void> {
+/**
+ * Composes first and listens only afterwards. If compose rejects (a corrupt circuit artifact,
+ * a failed self-test, a bad key file) nothing is bound.
+ */
+export async function main(params: ComposeParams = {}): Promise<void> {
   const config = loadConfig(process.env);
-  const ctx = await compose(config);
+  const ctx = await compose(config, params);
   const app = createApp(ctx);
   for (const mod of routeModules) await mod.start?.(ctx);
 
@@ -21,6 +27,7 @@ async function main(): Promise<void> {
     if (closing) return;
     closing = true;
     Promise.all(routeModules.map((m) => m.stop?.()))
+      .then(() => ctx.close())
       .catch(() => undefined)
       .finally(() => {
         server.close(() => process.exit(0));
@@ -31,7 +38,22 @@ async function main(): Promise<void> {
   process.on('SIGINT', shutdown);
 }
 
-main().catch((err: unknown) => {
-  log.error('startup failed', { message: err instanceof Error ? err.message : String(err) });
-  process.exit(1);
-});
+/** Runs `main` and turns a startup failure into a fatal log line and exit code 1. */
+export function runMain(params: ComposeParams = {}): void {
+  main(params).catch((err: unknown) => {
+    log.error('fatal', { reason: err instanceof Error ? `${err.name}: ${err.message}` : String(err) });
+    process.exit(1);
+  });
+}
+
+function isEntryPoint(): boolean {
+  const argv1 = process.argv[1];
+  if (!argv1) return false;
+  try {
+    return realpathSync(argv1) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isEntryPoint()) runMain();
