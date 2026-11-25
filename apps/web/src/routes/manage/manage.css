@@ -1,0 +1,111 @@
+.manage {
+  display: grid;
+  gap: var(--spacing-fluid-md);
+  min-width: 0;
+}
+.manage__head {
+  display: grid;
+  gap: var(--spacing-fluid-xs);
+  min-width: 0;
+}
+.manage__title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-heading);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.manage__live {
+  color: var(--color-muted);
+}
+.manage__section {
+  display: grid;
+  gap: var(--spacing-fluid-xs);
+  min-width: 0;
+}
+.manage__share {
+  display: grid;
+  gap: var(--spacing-fluid-xs);
+  min-width: 0;
+}
+.manage__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-fluid-xs);
+}
+.manage__qr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-fluid-xs);
+}
+.manage__qr .qr {
+  width: 9rem;
+}
+.manage__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-fluid-md);
+}
+.manage__stats .stat__value {
+  font-size: var(--text-heading);
+}
+.manage__qr-big .qr {
+  width: min(100%, 70vh);
+}
+.manage__qr-big {
+  display: grid;
+  justify-items: center;
+}
+.manage__table-wrap {
+  overflow-x: auto;
+}
+.manage__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-body-sm);
+}
+.manage__table th {
+  text-align: left;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  border-bottom: 1px solid var(--color-ink);
+}
+.manage__table td {
+  padding: 6px 8px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--color-line);
+}
+.manage__link {
+  display: block;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+}
+.manage__state {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  white-space: nowrap;
+}
+.manage__state[data-joined='true'] {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.manage__state[data-joined='false'] {
+  color: var(--color-muted);
+}
+.manage__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-fluid-xs);
+  margin-top: var(--spacing-fluid-xs);
+}
