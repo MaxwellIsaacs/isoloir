@@ -267,7 +267,7 @@ async function tabUntil(page: Page, matches: (el: Element) => boolean): Promise<
   throw new Error('focus never reached the target by Tab');
 }
 
-test('3.d home and new have no axe violations and work by keyboard alone', async ({ page }) => {
+test('3.d home and new have no axe violations and work by keyboard alone', async ({ page, context }) => {
   await mockCreate(page);
   for (const path of ['/', '/new']) {
     await page.goto(path);
@@ -284,16 +284,18 @@ test('3.d home and new have no axe violations and work by keyboard alone', async
   }
 
   // Keyboard only: reach the question by Tab, type, Enter moves on, Tab to Create, Enter submits.
-  await page.evaluate(() => sessionStorage.clear());
-  await page.goto('/new');
-  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-  await tabUntil(page, (el) => el.getAttribute('aria-label') === null && el.tagName === 'INPUT' && (el as HTMLInputElement).placeholder === 'What do you want to ask?');
-  await page.keyboard.type('Keyboard only?');
-  await page.keyboard.press('Enter');
-  await page.keyboard.type('Yes');
-  await page.keyboard.press('Enter');
-  await page.keyboard.type('No');
-  await tabUntil(page, (el) => el.tagName === 'BUTTON' && el.textContent === 'Create poll');
-  await page.keyboard.press('Enter');
-  await page.waitForURL(/\/manage\?created=1#k=/);
+  // A fresh tab has its own empty sessionStorage, so the draft from the scans above stays behind.
+  const kb = await context.newPage();
+  await mockCreate(kb);
+  await kb.goto('/new');
+  await kb.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await tabUntil(kb, (el) => el.getAttribute('aria-label') === null && el.tagName === 'INPUT' && (el as HTMLInputElement).placeholder === 'What do you want to ask?');
+  await kb.keyboard.type('Keyboard only?');
+  await kb.keyboard.press('Enter');
+  await kb.keyboard.type('Yes');
+  await kb.keyboard.press('Enter');
+  await kb.keyboard.type('No');
+  await tabUntil(kb, (el) => el.tagName === 'BUTTON' && el.textContent === 'Create poll');
+  await kb.keyboard.press('Enter');
+  await kb.waitForURL(/\/manage\?created=1#k=/);
 });

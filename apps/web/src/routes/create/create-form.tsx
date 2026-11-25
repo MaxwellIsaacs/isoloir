@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
 import { LIMITS, page, SealedError } from '@sealed/protocol/core';
 import { createApi } from '../../lib/api';
@@ -219,7 +219,9 @@ export function CreateForm(props: CreateFormProps = {}) {
     el.focus();
   });
 
-  useEffect(() => {
+  // Saved in a layout effect, right after the change renders, so a reload straight after a click
+  // still finds it. Passive effects can be pending when the page unloads.
+  useLayoutEffect(() => {
     saveDraft(form);
   }, [form]);
 
