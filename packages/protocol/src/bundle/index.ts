@@ -14,7 +14,6 @@ import type { Answer } from '../crypto/index.js';
 import { rollOf, structureErrors, verifyChain, verifyCheckpoint } from '../log/index.js';
 import { tally as tallyOf } from '../tally/index.js';
 
-export const MODULE = 'bundle';
 
 export interface Engine {
   verifyProof(

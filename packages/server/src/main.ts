@@ -22,6 +22,12 @@ export async function main(params: ComposeParams = {}): Promise<void> {
     log.info(`sealed listening on http://${config.host}:${info.port}`);
   });
 
+  // A client that proves for several seconds between two requests reuses its connection. Node's default of
+  // 5 seconds would close it first, and a POST on a closed connection is not retried by fetch.
+  const http = server as unknown as { keepAliveTimeout?: number; headersTimeout?: number; closeIdleConnections?: () => void };
+  http.keepAliveTimeout = 65_000;
+  http.headersTimeout = 66_000;
+
   let closing = false;
   const shutdown = (): void => {
     if (closing) return;
@@ -31,6 +37,7 @@ export async function main(params: ComposeParams = {}): Promise<void> {
       .catch(() => undefined)
       .finally(() => {
         server.close(() => process.exit(0));
+        http.closeIdleConnections?.();
         setTimeout(() => process.exit(0), 2000).unref();
       });
   };

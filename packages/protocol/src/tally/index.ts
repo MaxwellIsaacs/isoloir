@@ -2,7 +2,6 @@ import type { Answer, Question, Tally, TallyQuestion, TallyRound } from './types
 
 export type { Answer, Question, Tally, TallyQuestion, TallyRound, QuestionKind } from './types.js';
 
-export const MODULE = 'tally';
 
 function isIndex(v: unknown, n: number): v is number {
   return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < n;

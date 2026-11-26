@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from './fixtures.js';
-import { CAST_TITLE, createPoll, expectQuiet, instant, newPerson, voteOnce, voterLink, type Person } from './7.a-helpers.js';
+import { CAST_TITLE, PROOF_TIMEOUT, createPoll, expectQuiet, instant, newPerson, voteOnce, voterLink, type Person } from './7.a-helpers.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const recountCli = join(root, 'packages/recount/dist/cli.js');

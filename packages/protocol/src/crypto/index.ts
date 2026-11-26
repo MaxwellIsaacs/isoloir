@@ -5,7 +5,6 @@ import { randomBytes } from '@noble/hashes/utils.js';
 import { xchacha20poly1305 } from '@noble/ciphers/chacha.js';
 import { H, concat, toField, toHex, utf8 } from './internal.js';
 
-export const MODULE = 'crypto';
 
 export type Answer = number | number[];
 

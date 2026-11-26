@@ -36,7 +36,7 @@ export async function newPerson(
   const allow = opts.allowErrors ?? [];
   await context.route('**/*', async (route) => {
     const url = route.request().url();
-    let ok = false;
+    let ok: boolean;
     try {
       const u = new URL(url);
       ok = u.protocol === 'data:' || u.protocol === 'blob:' || ['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname);

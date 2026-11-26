@@ -17,7 +17,8 @@
     "lint": "npm run typecheck && eslint . && node scripts/lint-copy.mjs && node scripts/check-no-skips.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json --noEmit",
     "build": "node scripts/build.mjs",
-    "dev": "node scripts/dev.mjs"
+    "dev": "node scripts/dev.mjs",
+    "demo": "tsx scripts/demo.mts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
