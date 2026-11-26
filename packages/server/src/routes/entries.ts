@@ -1,5 +1,12 @@
 import type { Hono } from 'hono';
 import type { Ctx } from '../context.js';
+import { HttpError } from '../middleware/errors.js';
+import { logPage } from '../services/log/page.js';
 
-// Stub from task 1.a. The owning task fills in register (and may add start and stop).
-export function register(_app: Hono, _ctx: Ctx): void {}
+export function register(app: Hono, ctx: Ctx): void {
+  app.get('/api/polls/:id/entries', (c) => {
+    const id = c.req.param('id');
+    if (!ctx.store.getPoll(id)) throw new HttpError(404, 'not_found', 'No such poll.');
+    return logPage(c, ctx, id);
+  });
+}
