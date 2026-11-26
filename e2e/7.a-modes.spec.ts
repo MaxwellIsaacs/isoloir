@@ -1,6 +1,6 @@
 // Every poll mode against the real server, with real proofs in the browser.
 import { expect, test } from './fixtures.js';
-import { CAST_TITLE, PROOF_TIMEOUT, closePoll, createPoll, expectQuiet, instant, localMinuteAhead, newPerson, voteOnce, voterLink } from './7.a-helpers.js';
+import { CAST_TITLE, PROOF_TIMEOUT, closePoll, createPoll, expectQuiet, instant, localMinuteAhead, newPerson, tap, voteOnce, voterLink } from './7.a-helpers.js';
 
 const REFUSED_JOIN = 'console.error: Failed to load resource: the server responded with a status of 409 (Conflict)';
 const REFUSED_NEEDS_INVITE = 'console.error: Failed to load resource: the server responded with a status of 403 (Forbidden)';
@@ -207,11 +207,11 @@ test('7.a ranked and multi question poll: ballots with two answers are tallied p
     await voter.page.goto(instant(link));
     const section = (n: number) => voter.page.locator('section.vote__section').nth(n);
     // Question 1 is ranked: Nuts first, then Chips. Question 2 takes both days.
-    await section(0).getByRole('button', { name: /^Nuts/ }).tap();
-    await section(0).getByRole('button', { name: /^Chips/ }).tap();
-    await section(1).getByRole('button', { name: /^Mon/ }).tap();
-    await section(1).getByRole('button', { name: /^Tue/ }).tap();
-    await voter.page.getByRole('button', { name: 'Cast ballot' }).tap();
+    await tap(section(0).getByRole('button', { name: /^Nuts/ }));
+    await tap(section(0).getByRole('button', { name: /^Chips/ }));
+    await tap(section(1).getByRole('button', { name: /^Mon/ }));
+    await tap(section(1).getByRole('button', { name: /^Tue/ }));
+    await tap(voter.page.getByRole('button', { name: 'Cast ballot' }));
     await expect(voter.page.getByRole('heading', { name: CAST_TITLE })).toBeVisible({ timeout: PROOF_TIMEOUT });
     await expect(voter.page.locator('.vote__choice')).toContainText('1. Nuts');
     await expect(voter.page.locator('.vote__choice')).toContainText('2. Chips');
@@ -251,8 +251,8 @@ test('7.a revote: a changed vote counts once and the last choice wins', async ({
     const voter = await newPerson(browser, info, baseURL!);
     await voteOnce(voter, link, 'Comedy');
     await expect(voter.page.getByRole('button', { name: 'Change my vote' })).toBeVisible();
-    await voter.page.getByRole('button', { name: 'Change my vote' }).tap();
-    await voter.page.getByRole('button', { name: /^Drama/ }).tap();
+    await tap(voter.page.getByRole('button', { name: 'Change my vote' }));
+    await tap(voter.page.getByRole('button', { name: /^Drama/ }));
     await expect(voter.page.getByRole('heading', { name: CAST_TITLE })).toBeVisible({ timeout: 60_000 });
     await expect(voter.page.locator('.vote__choice')).toContainText('Drama');
     await voter.page.reload();

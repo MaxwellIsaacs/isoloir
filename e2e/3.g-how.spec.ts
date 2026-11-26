@@ -157,7 +157,9 @@ test('3.g the page loads no wasm and no worker', async ({ page }) => {
   expect(requests.filter((r) => /\.wasm(\?|$)/.test(r.url) || r.type === 'other' && /wasm/.test(r.url))).toEqual([]);
   expect(requests.filter((r) => /\/api\//.test(r.url))).toEqual([]);
   const js = requests.filter((r) => r.type === 'script').map((r) => r.url);
-  expect(js.filter((u) => /bb|noir|prover|worker/i.test(new URL(u).pathname))).toEqual([]);
+  // Match the chunk's name, not its content hash: a hash such as ZBB would otherwise look like bb.js.
+  const chunkName = (u: string) => new URL(u).pathname.replace(/-[A-Za-z0-9_-]{8}\.js$/, '');
+  expect(js.filter((u) => /bb|noir|prover|worker/i.test(chunkName(u)))).toEqual([]);
 });
 
 for (const scheme of ['light', 'dark'] as const) {

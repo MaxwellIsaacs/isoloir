@@ -2,7 +2,7 @@
 import { newPollId, toB64u } from '@sealed/protocol/core';
 import { deriveAdmin, newAdminSecret } from '@sealed/protocol/crypto';
 import { expect } from '@playwright/test';
-import type { Browser, BrowserContext, Page, TestInfo } from '@playwright/test';
+import type { Browser, BrowserContext, Locator, Page, TestInfo } from '@playwright/test';
 
 /** A browser context with its own storage, the project's phone or desktop settings, and the same guards as the default context. */
 export interface Person {
@@ -127,13 +127,19 @@ export async function countTaps(page: Page): Promise<() => Promise<number>> {
 export const CAST_TITLE = 'Your ballot is sealed and in the log.';
 export const PROOF_TIMEOUT = 240_000;
 
+/** A tap on a touch device and a click on a desktop one. */
+export async function tap(target: Locator): Promise<void> {
+  if (await target.page().evaluate(() => navigator.maxTouchPoints > 0)) await target.tap();
+  else await target.click();
+}
+
 /** Opens the voter link, taps one option once, and waits for the cast state. Returns how many taps the page saw. */
 export async function voteOnce(person: Person, link: string, option: string): Promise<number> {
   const taps = await countTaps(person.page);
   await person.page.goto(instant(link));
   const button = person.page.getByRole('button', { name: new RegExp(`^${option}`) });
   await expect(button).toBeVisible();
-  await button.tap();
+  await tap(button);
   await expect(person.page.getByRole('heading', { name: CAST_TITLE })).toBeVisible({ timeout: PROOF_TIMEOUT });
   return taps();
 }

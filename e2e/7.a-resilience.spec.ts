@@ -9,6 +9,7 @@ import {
   expectQuiet,
   instant,
   newPerson,
+  tap,
   voteOnce,
   voterLink,
   type Person,
@@ -98,7 +99,7 @@ test.describe.serial('restart and outage', () => {
         .toBe(true);
 
       await sealedServer.stop();
-      await option.tap();
+      await tap(option);
       await expect(voter.page.getByText('Still trying')).toBeVisible({ timeout: 60_000 });
       await expect(voter.page.getByText('Your choice is kept.')).toBeVisible();
       await expect(voter.page.getByRole('heading', { name: CAST_TITLE })).toHaveCount(0);
@@ -186,9 +187,9 @@ test('7.a every page of the site is reachable from the header or footer and has 
     await oneH1('verify');
     await page.goto('/this/page/does/not/exist');
     await oneH1('not found');
-    // The server answers an unknown path with the app and a 404, and Chromium logs that status. Nothing else may be logged.
-    expect(person.problems).toEqual(['console.error: Failed to load resource: the server responded with a status of 404 (Not Found)']);
-    person.problems.length = 0;
+    // The server answers an unknown path with the app and a 404. Chromium may log that status, and nothing else may be logged.
+    const notFound = 'console.error: Failed to load resource: the server responded with a status of 404 (Not Found)';
+    person.problems.splice(0, person.problems.length, ...person.problems.filter((p) => p !== notFound));
     await expect(header.getByRole('link', { name: 'Sealed' })).toBeVisible();
     expectQuiet(person);
   } finally {
