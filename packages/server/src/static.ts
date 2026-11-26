@@ -2,7 +2,8 @@ import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import type { Hono } from 'hono';
 import { isPollId } from '@sealed/protocol/core';
-import { describeResult } from '@sealed/protocol/tally';
+// Types only: the tally module is loaded on demand (see resultsSentence), so a server that never
+// renders an unsealed results page never loads it.
 import type { Question, Tally, TallyQuestion } from '@sealed/protocol/tally';
 import type { Ctx, PollView } from './context.js';
 import { rewriteHead, truncate, type HeadMeta } from './og/head.js';
@@ -58,7 +59,7 @@ function sealedSentence(view: PollView): string {
 }
 
 /** The sentence about question 1 from the logged tally, or the plain line when there is none. */
-function resultsSentence(ctx: Ctx, view: PollView): string {
+async function resultsSentence(ctx: Ctx, view: PollView): Promise<string> {
   if (view.status === 'unsealed') {
     const head = ctx.store.getHead(view.pollId);
     const q = view.def.questions[0];
@@ -67,7 +68,10 @@ function resultsSentence(ctx: Ctx, view: PollView): string {
       for (const e of tail.reverse()) {
         if (e.type !== 'tally') continue;
         const tq = (e.body as unknown as Tally).questions?.[0] as TallyQuestion | undefined;
-        if (tq) return describeResult(q as Question, tq).sentence;
+        if (tq) {
+          const { describeResult } = await import('@sealed/protocol/tally');
+          return describeResult(q as Question, tq).sentence;
+        }
       }
     }
     return POLL_DESCRIPTION_OPEN;
@@ -79,7 +83,7 @@ function resultsSentence(ctx: Ctx, view: PollView): string {
 
 type Page = { meta: Omit<HeadMeta, 'image'>; image: 'poll' | 'site' | null; pollId?: string };
 
-function pageFor(ctx: Ctx, pathname: string): Page {
+async function pageFor(ctx: Ctx, pathname: string): Promise<Page> {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
   const site = SITE_META[path];
   if (site) return { meta: { ...site, noindex: false }, image: 'site' };
@@ -97,7 +101,7 @@ function pageFor(ctx: Ctx, pathname: string): Page {
   if (!view) return { meta: { ...GENERIC_META, noindex: true }, image: 'site' };
   const question = truncate(view.def.questions[0]?.prompt ?? '', 90);
   if (sub === 'results') {
-    return { meta: { title: truncate(`Results: ${question}`, 90), description: resultsSentence(ctx, view), noindex: true }, image: 'poll', pollId: id };
+    return { meta: { title: truncate(`Results: ${question}`, 90), description: await resultsSentence(ctx, view), noindex: true }, image: 'poll', pollId: id };
   }
   return {
     meta: { title: question || 'Sealed poll', description: resultsOpen(view) ? POLL_DESCRIPTION_OPEN : POLL_DESCRIPTION_SEALED, noindex: true },
@@ -128,7 +132,7 @@ export function mountStatic(app: Hono, ctx: Ctx): void {
   async function page(pathname: string, host: string | undefined): Promise<string | null> {
     const html = await shell();
     if (html === null) return null;
-    const p = pageFor(ctx, pathname);
+    const p = await pageFor(ctx, pathname);
     const origin = originFor(ctx, host);
     let image: string | undefined;
     if (origin && p.image && (await renderer.available())) {
