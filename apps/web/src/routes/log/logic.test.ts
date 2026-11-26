@@ -1,4 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// npm test runs before any dist exists: resolve the protocol package from source.
+vi.mock('@sealed/protocol/core', () => import('../../../../../packages/protocol/src/core/index.js'));
+
 import { extractPollId, fingerprintOfInput } from './logic';
 
 describe('log page input', () => {
