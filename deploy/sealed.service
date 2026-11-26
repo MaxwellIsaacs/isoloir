@@ -1,0 +1,49 @@
+# Sealed: user unit template for homelab-thinkpad.
+#
+# Install (see deploy/README.md for the whole order):
+#   cp deploy/sealed.service ~/.config/systemd/user/sealed.service
+#   edit SEALED_PUBLIC_ORIGIN below, then:
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now sealed.service
+#
+# The repo path assumes the checkout lives at ~/apps/sealed. Change WorkingDirectory and the
+# path after `nix develop` if it lives elsewhere.
+
+[Unit]
+Description=Sealed (anonymous verifiable polls) on 127.0.0.1:8830
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/apps/sealed
+# Node comes from the flake, so it is the pinned version the build was tested with.
+ExecStart=/run/current-system/sw/bin/nix --extra-experimental-features "nix-command flakes" develop %h/apps/sealed --command node packages/server/dist/main.js
+
+# An explicit PATH. The old voterchain service died because `which` was not on the unit's PATH,
+# and user units get a minimal PATH. This one holds the per-user and system nix profiles.
+Environment=PATH=%h/.nix-profile/bin:/etc/profiles/per-user/%u/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin:/run/wrappers/bin:/usr/bin:/bin
+
+Environment=SEALED_PORT=8830
+Environment=SEALED_HOST=127.0.0.1
+Environment=SEALED_DATA_DIR=%h/sealed-data
+Environment=SEALED_TRUST_PROXY=1
+# Fill in the public origin before the first start, for example https://sealed.example.com
+Environment=SEALED_PUBLIC_ORIGIN=
+Environment=CRS_PATH=%h/.cache/sealed-crs
+# nix develop writes its evaluation cache here; it must be writable under ProtectSystem=strict.
+Environment=XDG_CACHE_HOME=%h/.cache
+
+Restart=on-failure
+RestartSec=5
+
+# Hardening that works in a user unit.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+# Both directories must exist before the first start (README step 2 makes them).
+ReadWritePaths=%h/sealed-data %h/.cache/sealed-crs -%h/.cache/nix
+UMask=0077
+
+[Install]
+WantedBy=default.target
