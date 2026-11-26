@@ -1,5 +1,12 @@
 import type { Hono } from 'hono';
 import type { Ctx } from '../context.js';
+import { readRoll } from '../services/polls/index.js';
 
-// Stub from task 1.a. The owning task fills in register (and may add start and stop).
-export function register(_app: Hono, _ctx: Ctx): void {}
+/** The whole roll, always. No parameter picks a subset, so asking cannot reveal a voter's slot. */
+export function register(app: Hono, ctx: Ctx): void {
+  app.get('/api/polls/:id/roll', async (c) => {
+    const roll = await readRoll(ctx, c.req.param('id'));
+    c.header('Cache-Control', 'no-store');
+    return c.json(roll);
+  });
+}
