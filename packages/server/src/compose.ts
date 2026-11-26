@@ -12,7 +12,7 @@ import { createVerifier, type VerifierHandle } from './verifier/index.js';
 
 /** Test-only knobs. They are parameters, never environment, and none of them can make a proof pass. */
 export interface ComposeParams {
-  /** Options for the proving backend, for example a different `artifactDir`. */
+  /** Options for the proving backend, for example a different `artifactDir`. The backend runs in a worker thread unless `offThread` is false. */
   zk?: NodeZkOptions;
   /** Replaces the committed self-test vector. */
   selfTestVector?: SelfTestVector;
@@ -67,7 +67,7 @@ export async function compose(config: Config, params: ComposeParams = {}): Promi
   const signer = loadSigner({ dataDir: config.dataDir, clock });
   const verifier = await createVerifier(
     { concurrency: config.verifyConcurrency, queueMax: config.verifyQueueMax },
-    { ...(params.zk ? { zk: params.zk } : {}), ...(params.selfTestVector ? { selfTestVector: params.selfTestVector } : {}) },
+    { zk: { ...params.zk, offThread: params.zk?.offThread ?? true }, ...(params.selfTestVector ? { selfTestVector: params.selfTestVector } : {}) },
   );
   let store: Store;
   try {
