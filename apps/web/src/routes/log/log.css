@@ -1,0 +1,74 @@
+.log section {
+  margin-block: var(--spacing-fluid-xl);
+}
+.log .prose,
+.log .pagehead__lede {
+  max-width: min(var(--measure), 60ch);
+}
+.log__facts {
+  display: grid;
+  gap: var(--spacing-fluid-xs);
+}
+.log__facts dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.log__facts dd {
+  margin: 0 0 var(--spacing-fluid-sm);
+  overflow-wrap: anywhere;
+}
+.log__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-body-sm);
+}
+.log__table caption {
+  text-align: left;
+  padding-bottom: var(--spacing-fluid-xs);
+  color: var(--color-muted);
+}
+.log__table th,
+.log__table td {
+  text-align: left;
+  padding: 8px 6px 8px 0;
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: top;
+}
+.log__table th {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+.log__table tr[data-match='true'] td {
+  border-left: 0;
+  box-shadow: inset 0 -2px 0 var(--color-accent);
+}
+.log__table tr[data-match='true'] td:first-child {
+  box-shadow: inset 4px 0 0 var(--color-accent), inset 0 -2px 0 var(--color-accent);
+  padding-left: 10px;
+}
+.log__tag {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.log__actions {
+  margin-top: var(--spacing-fluid-sm);
+}
+.log__result {
+  margin-top: var(--spacing-fluid-sm);
+}
+body:has(.log) .shell__nav a[aria-current='page'] {
+  color: var(--color-ink);
+}
+.log__verified {
+  margin-block: var(--spacing-fluid-sm);
+}
