@@ -1,4 +1,6 @@
 // Helpers for the real end-to-end specs. Everything here drives the built site against the real server.
+import { newPollId, toB64u } from '@sealed/protocol/core';
+import { deriveAdmin, newAdminSecret } from '@sealed/protocol/crypto';
 import { expect } from '@playwright/test';
 import type { Browser, BrowserContext, Page, TestInfo } from '@playwright/test';
 
@@ -124,3 +126,59 @@ export async function countTaps(page: Page): Promise<() => Promise<number>> {
 
 export const CAST_TITLE = 'Your ballot is sealed and in the log.';
 export const PROOF_TIMEOUT = 240_000;
+
+/** Opens the voter link, taps one option once, and waits for the cast state. Returns how many taps the page saw. */
+export async function voteOnce(person: Person, link: string, option: string): Promise<number> {
+  const taps = await countTaps(person.page);
+  await person.page.goto(instant(link));
+  const button = person.page.getByRole('button', { name: new RegExp(`^${option}`) });
+  await expect(button).toBeVisible();
+  await button.tap();
+  await expect(person.page.getByRole('heading', { name: CAST_TITLE })).toBeVisible({ timeout: PROOF_TIMEOUT });
+  return taps();
+}
+
+/** A local date and time string for a datetime-local field, `seconds` ahead, rounded up to the next whole minute. */
+export function localMinuteAhead(seconds: number): string {
+  const t = new Date(Math.ceil((Date.now() + seconds * 1000) / 60000) * 60000);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}T${pad(t.getHours())}:${pad(t.getMinutes())}`;
+}
+
+/** Opens the manage page of a poll in the organiser's own context and closes the poll. */
+export async function closePoll(page: Page, id: string): Promise<void> {
+  await page.goto(`/p/${id}/manage`);
+  await page.getByRole('button', { name: 'Close poll', exact: true }).click();
+  await page.getByRole('button', { name: 'Close poll now' }).click();
+  await expect(page.getByRole('button', { name: 'Close poll', exact: true })).toHaveCount(0);
+}
+
+/** Creates a plain link poll through the API, without a browser. Returns the id. */
+export async function apiCreatePoll(origin: string, question: string, options: string[]): Promise<string> {
+  const id = newPollId();
+  const admin = deriveAdmin(newAdminSecret(), id);
+  const res = await fetch(`${origin}/api/polls`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      poll_id: id,
+      def: {
+        questions: [{ kind: 'single', prompt: question, options }],
+        eligibility: 'link',
+        max_voters: 500,
+        results: 'sealed',
+        unseal: 'organiser',
+        revote: false,
+      },
+      seal_pk: toB64u(admin.sealPk),
+      admin_hash: admin.adminHash,
+    }),
+  });
+  if (res.status !== 201) throw new Error(`create poll answered ${res.status}: ${await res.text()}`);
+  return id;
+}
+
+/** Errors Chromium logs when the server it was talking to goes away. Specs that stop the server allow them. */
+export const SERVER_GONE = [
+  /Failed to load resource: net::ERR_(CONNECTION_REFUSED|CONNECTION_RESET|EMPTY_RESPONSE|INCOMPLETE_CHUNKED_ENCODING|CONNECTION_CLOSED)/,
+];

@@ -5,21 +5,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from './fixtures.js';
-import { CAST_TITLE, PROOF_TIMEOUT, countTaps, createPoll, expectQuiet, instant, newPerson, voterLink, type Person } from './7.a-helpers.js';
+import { CAST_TITLE, createPoll, expectQuiet, instant, newPerson, voteOnce, voterLink, type Person } from './7.a-helpers.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const recountCli = join(root, 'packages/recount/dist/cli.js');
-
-/** Opens the voter link in a fresh context, taps one option once, and waits for the cast state. */
-async function voteOnce(person: Person, link: string, option: string): Promise<number> {
-  const taps = await countTaps(person.page);
-  await person.page.goto(instant(link));
-  const button = person.page.getByRole('button', { name: new RegExp(`^${option}`) });
-  await expect(button).toBeVisible();
-  await button.tap();
-  await expect(person.page.getByRole('heading', { name: CAST_TITLE })).toBeVisible({ timeout: PROOF_TIMEOUT });
-  return taps();
-}
 
 test.describe.serial('golden path', () => {
   test.use({ consoleErrorAllow: [] });
