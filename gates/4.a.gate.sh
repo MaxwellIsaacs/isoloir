@@ -14,6 +14,7 @@ cleanup() {
   rm -rf "$TMP"
 }
 trap cleanup EXIT
+ART_SUM="$(sha256sum packages/zk/artifacts/* | sha256sum)"
 
 echo "4.a: required test titles are present"
 while IFS= read -r t; do
@@ -118,6 +119,6 @@ set -e
 grep -q "sealed listening" "$TMP/s4.log" && fail "the server announced it was listening"
 if curl -s --max-time 2 "http://127.0.0.1:$PORT4/api/health" >/dev/null 2>&1; then fail "something listens on port $PORT4"; fi
 grep -q '"event":"fatal"' "$TMP/s4.log" || fail "no fatal log line"
-git diff --quiet -- packages/zk/artifacts || fail "committed artifacts are modified"
+[ "$(sha256sum packages/zk/artifacts/* | sha256sum)" = "$ART_SUM" ] || fail "committed artifacts are modified"
 
 echo "4.a gate ok"
