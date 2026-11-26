@@ -14,6 +14,24 @@ export function setServerKeyId(id: string | null): void {
   listeners.forEach((fn) => fn(id));
 }
 
+let keyRequested = false;
+
+/** Asks the server for its key id once per page load. A failure leaves the footer without one. */
+function loadServerKeyId(): void {
+  if (keyRequested) return;
+  keyRequested = true;
+  // A plain fetch, so the eager bundle does not pull in the schema library.
+  fetch('/.well-known/sealed-key.json', { headers: { accept: 'application/json' } })
+    .then((res) => (res.ok ? res.json() : Promise.reject(new Error('no key'))))
+    .then((body: { key_id?: unknown }) => {
+      if (typeof body.key_id !== 'string' || !/^[0-9a-f]{16}$/.test(body.key_id)) throw new Error('bad key');
+      setServerKeyId(body.key_id);
+    })
+    .catch(() => {
+      keyRequested = false;
+    });
+}
+
 function useServerKeyId(): string | null {
   const [id, setId] = useState(serverKeyId);
   useEffect(() => {
@@ -45,6 +63,10 @@ export function Shell(props: ShellProps) {
   const first = useRef(true);
   const stored = useServerKeyId();
   const keyId = props.keyId === undefined ? stored : props.keyId;
+
+  useEffect(() => {
+    if (props.keyId === undefined) loadServerKeyId();
+  }, [props.keyId]);
 
   // On a route change, move focus to main so keyboard and screen reader users start at the top.
   useEffect(() => {

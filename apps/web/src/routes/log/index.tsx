@@ -179,7 +179,7 @@ export default function Route() {
       const { entries, checkpoint } = await loadPollEntries(receipt.poll_id);
       const res = checkReceipt(receipt, entries as never, checkpoint, pk);
       if (res.ok) setOutcome({ ok: true, title: copy.receiptOk, body: copy.receiptOkBody(receipt.seq) });
-      else bad(copy.reasons[res.reason] ?? copy.receiptBad);
+      else bad(copy.reason(res.reason));
     } catch (e) {
       bad(e instanceof SealedError && e.code === 'not_found' ? copy.receiptNoPoll : copy.receiptFetch);
     } finally {

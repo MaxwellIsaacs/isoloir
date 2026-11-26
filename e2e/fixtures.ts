@@ -14,8 +14,11 @@ export interface SealedServer {
   /** Current origin, for example http://127.0.0.1:41234. Stable across restart(). */
   readonly origin: string;
   readonly dataDir: string;
-  /** Stops the process and starts it again on the same port with the same data directory. */
-  restart(): Promise<void>;
+  /**
+   * Stops the process and starts it again on the same port with the same data directory.
+   * `env` replaces the extra environment of the new process (for example a test clock offset).
+   */
+  restart(env?: Record<string, string>): Promise<void>;
   stop(): Promise<void>;
 }
 
@@ -35,17 +38,19 @@ async function waitFor<T>(what: string, fn: () => Promise<T | undefined>, ms: nu
   }
 }
 
-async function startServer(dataDir: string, port: number): Promise<Running> {
+async function startServer(dataDir: string, port: number, extraEnv: Record<string, string> = {}): Promise<Running> {
   const env = {
     ...process.env,
     SEALED_PORT: String(port),
     SEALED_HOST: '127.0.0.1',
     SEALED_DATA_DIR: dataDir,
-    SEALED_LIMIT_POLLS_PER_HOUR: '100000',
-    SEALED_LIMIT_JOINS_PER_HOUR: '100000',
-    SEALED_LIMIT_JOINS_PER_POLL: '100000',
-    SEALED_LIMIT_BALLOTS_PER_HOUR: '100000',
-    SEALED_LIMIT_READS_PER_MINUTE: '100000',
+    SEALED_LIMIT_CREATE: '100000',
+    SEALED_LIMIT_JOIN: '100000',
+    SEALED_LIMIT_JOIN_PER_POLL: '100000',
+    SEALED_LIMIT_BALLOT: '100000',
+    SEALED_LIMIT_READ: '100000',
+    SEALED_LIMIT_ADMIN: '100000',
+    ...extraEnv,
   };
   const child = spawn(process.execPath, [join(root, 'packages/server/dist/main.js')], { cwd: root, env, stdio: ['ignore', 'ignore', 'pipe'] });
   let stderr = '';
@@ -138,7 +143,12 @@ function compile(key: string): { method: string | null; re: RegExp; params: stri
  * segment, `*` matches the rest). Unmatched requests answer 501 `{error: {code: "not_mocked"}}`.
  */
 export async function mockApi(page: Page, handlers: MockHandlers): Promise<void> {
-  const table = Object.entries(handlers).map(([key, handler]) => ({ ...compile(key), handler }));
+  // The footer of every page asks for the server key id. A spec's own handler for that path wins.
+  const defaults: MockHandlers = {
+    'GET /.well-known/sealed-key.json': { json: { key_id: '0123456789abcdef', pk: 'A'.repeat(43), alg: 'ed25519' } },
+  };
+  const merged: MockHandlers = { ...defaults, ...handlers };
+  const table = Object.entries(merged).map(([key, handler]) => ({ ...compile(key), handler }));
   const serve = async (route: Route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -198,9 +208,9 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
           return `http://127.0.0.1:${port}`;
         },
         dataDir,
-        async restart() {
+        async restart(env) {
           if (running) await stopProcess(running.child);
-          running = await startServer(dataDir, port);
+          running = await startServer(dataDir, port, env);
           port = running.port;
         },
         async stop() {

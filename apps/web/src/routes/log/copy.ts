@@ -1,4 +1,5 @@
 // Every word on the log page, in one place for review. House rules: spec 2.2.
+import { receiptCopy } from '../../ui/receipt-copy';
 
 export const copy = {
   title: 'The log',
@@ -54,14 +55,8 @@ export const copy = {
   receiptNoPoll: 'The server has no log for that poll.',
   receiptNoKey: 'The server key is not loaded yet. Try again in a moment.',
   receiptFetch: 'The poll log could not be loaded. Try again.',
-  receiptOk: 'The receipt is confirmed',
+  receiptOk: receiptCopy.ok,
   receiptOkBody: (seq: number) => `Entry ${seq} is in the log exactly as it was signed, and the log was not rewritten since.`,
-  receiptBad: 'The receipt does not check out',
-  reasons: {
-    bad_signature: 'A signature on the receipt or on the latest head does not match the server key, or the receipt belongs to another poll.',
-    entry_missing: 'The log has no entry at the position the receipt names.',
-    entry_changed: 'The entry at that position is not the one the receipt was issued for.',
-    log_rewritten: 'The log no longer leads to the head the server signed. History was rewritten.',
-    log_shrank: 'The log is shorter than when the receipt was issued.',
-  } as Record<string, string>,
+  receiptBad: receiptCopy.bad,
+  reason: receiptCopy.failure,
 };

@@ -1,6 +1,6 @@
 // Every word on the verify page, in one place for review. House rules: spec 2.2.
 import type { StepId } from '@sealed/protocol/bundle';
-import type { ReceiptFailure } from '@sealed/protocol/log';
+import { RECEIPT_FAILURES } from '../../ui/receipt-copy';
 
 const nf = (n: number) => new Intl.NumberFormat().format(n);
 
@@ -35,13 +35,7 @@ export const STEP_LABELS: Record<StepId, string> = {
   tally: 'The count matches the signed result',
 };
 
-export const RECEIPT_FAILURES: Record<ReceiptFailure, string> = {
-  entry_missing: 'The log no longer contains your ballot.',
-  entry_changed: 'The entry at your position has changed.',
-  log_shrank: 'The log is shorter than when you voted.',
-  bad_signature: "The signature on the log is not from this server's key.",
-  log_rewritten: 'The log was rewritten after you voted.',
-};
+export { RECEIPT_FAILURES };
 
 export const copy = {
   title: 'Check this poll',

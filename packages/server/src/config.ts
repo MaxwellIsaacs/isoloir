@@ -17,6 +17,8 @@ export interface Config {
   /** Same value as `webDist`; the static file handler reads this name. */
   webDir: string;
   limits: Limits;
+  /** Test facility. Always 0 unless SEALED_ALLOW_TEST_CLOCK=1 and SEALED_CLOCK_OFFSET_MS is set. */
+  clockOffsetMs: number;
 }
 
 function int(env: Record<string, string | undefined>, name: string, fallback: number, min: number, max: number): number {
@@ -51,6 +53,16 @@ function origin(env: Record<string, string | undefined>, name: string): string |
   return url.origin;
 }
 
+/** SEALED_CLOCK_OFFSET_MS is honoured only together with SEALED_ALLOW_TEST_CLOCK=1. Otherwise it is ignored. */
+function clockOffset(env: Record<string, string | undefined>): number {
+  if (!flag(env, 'SEALED_ALLOW_TEST_CLOCK')) return 0;
+  const value = env.SEALED_CLOCK_OFFSET_MS;
+  if (value === undefined || value === '') return 0;
+  const n = Number(value);
+  if (!/^-?\d+$/.test(value.trim()) || !Number.isSafeInteger(n)) throw new Error('SEALED_CLOCK_OFFSET_MS must be an integer');
+  return n;
+}
+
 /** Reads the variables of spec section 7. Nothing secret is read from the environment. */
 export function loadConfig(env: Record<string, string | undefined>): Config {
   const here = dirname(fileURLToPath(import.meta.url));
@@ -66,5 +78,6 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     webDist,
     webDir: webDist,
     limits: loadLimits(env),
+    clockOffsetMs: clockOffset(env),
   };
 }

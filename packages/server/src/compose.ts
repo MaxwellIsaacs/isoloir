@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { NodeZkOptions, SelfTestVector, Zk } from '@sealed/zk/node';
-import { systemClock } from './clock.js';
+import { offsetClock, systemClock } from './clock.js';
 import type { Config } from './config.js';
 import { createBus } from './context-bus.js';
 import type { Ctx, Signer } from './context.js';
@@ -63,7 +63,7 @@ export function assemble(parts: {
  * the rest. Any failure rejects, and the caller must not listen.
  */
 export async function compose(config: Config, params: ComposeParams = {}): Promise<Composed> {
-  const clock = params.clock ?? systemClock;
+  const clock = params.clock ?? (config.clockOffsetMs !== 0 ? offsetClock(config.clockOffsetMs) : systemClock);
   const signer = loadSigner({ dataDir: config.dataDir, clock });
   const verifier = await createVerifier(
     { concurrency: config.verifyConcurrency, queueMax: config.verifyQueueMax },

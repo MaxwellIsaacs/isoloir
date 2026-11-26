@@ -1,34 +1,11 @@
-// Local copies of the shapes in spec 6.5 and 6.7. Task 7.a points these at the shared schema.
-export type QuestionKind = 'single' | 'multi' | 'ranked';
+// The shapes of spec 6.5 and 6.7 come from the shared schema in core.
+import type { Question as CoreQuestion, Tally as CoreTally, TallyQuestion as CoreTallyQuestion } from '../core/index.js';
 
-export interface Question {
-  kind: QuestionKind;
-  prompt: string;
-  options: string[];
-  max_picks?: number;
-}
+export type Question = CoreQuestion;
+export type QuestionKind = CoreQuestion['kind'];
+export type Tally = CoreTally;
+export type TallyQuestion = CoreTallyQuestion;
+export type TallyRound = NonNullable<CoreTallyQuestion['rounds']>[number];
 
 /** single = option index, multi = ascending indices, ranked = indices in preference order. */
 export type Answer = number | number[];
-
-export interface TallyRound {
-  /** Counts of continuing options only; eliminated options are null. */
-  counts: (number | null)[];
-  eliminated: number | null;
-  exhausted: number;
-}
-
-export interface TallyQuestion {
-  kind: QuestionKind;
-  counts: number[];
-  winner: number[];
-  rounds?: TallyRound[];
-}
-
-export interface Tally {
-  roll: number;
-  ballots: number;
-  counted: number;
-  spoiled: number;
-  questions: TallyQuestion[];
-}
