@@ -103,5 +103,8 @@
   border-top: 1px solid var(--color-line);
 }
 .vote__foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
   color: var(--color-muted);
 }

@@ -51,3 +51,46 @@ describe('lint-copy source scanning', () => {
     expect(lintSource('x.txt', 'ok\nFast | simple').map((f) => f.line)).toEqual([2]);
   });
 });
+
+describe('lint-copy jargon rule, keyed by route directory', () => {
+  it.each(['zero-knowledge', 'Merkle', 'nullifier', 'Pedersen', 'proof'])('%s fails on the main path and passes on the explainer pages', (w) => {
+    const text = `Your ${w} was accepted`;
+    for (const route of ['vote', 'home', 'create', 'results', 'manage', 'not-found', 'ui']) {
+      expect(checkText(text, { route }).join()).toContain('jargon');
+    }
+    for (const route of ['how', 'honest', 'log', 'verify']) expect(checkText(text, { route })).toEqual([]);
+  });
+  it('matches whole words only and leaves a lone state name alone', () => {
+    expect(checkText('Your proofing is done', { route: 'vote' })).toEqual([]);
+    expect(checkText('proof', { route: 'vote' })).toEqual([]);
+    expect(checkText('The proofs are checked', { route: 'vote' }).join()).toContain('jargon');
+  });
+  it('takes the route from the path of a source file and from the override', () => {
+    const src = 'const a = "Your nullifier was accepted";';
+    expect(lintSource('/x/apps/web/src/routes/vote/copy.ts', src).length).toBe(1);
+    expect(lintSource('/x/apps/web/src/routes/how/copy.ts', src)).toEqual([]);
+    expect(lintSource('/tmp/anything.ts', src, { route: 'vote' }).length).toBe(1);
+    expect(lintSource('/tmp/anything.ts', src, { route: 'log' })).toEqual([]);
+  });
+  it('lets the dev aids and workers keep their words', () => {
+    const src = 'const a = "The nullifier is a field element";';
+    expect(lintSource('/x/apps/web/src/routes/prover-dev/index.tsx', src)).toEqual([]);
+    expect(lintSource('/x/apps/web/src/prover/index.ts', src)).toEqual([]);
+  });
+});
+
+describe('lint-copy length rule', () => {
+  const long = 'word '.repeat(40).trim();
+  it('fails on a string over 160 characters on the main path, passes at 160', () => {
+    expect(long.length).toBeGreaterThan(160);
+    expect(checkText(long, { route: 'vote' }).join()).toContain('over 160');
+    expect(checkText('a'.repeat(160), { route: 'vote' })).toEqual([]);
+  });
+  it('passes the same string on the long-form pages', () => {
+    for (const route of ['how', 'honest', 'log', 'verify']) expect(checkText(long, { route })).toEqual([]);
+  });
+  it('counts JSX text too', () => {
+    const found = lintSource('/x/apps/web/src/routes/results/index.tsx', `const a = <p>${long}</p>;`);
+    expect(found.length).toBe(1);
+  });
+});

@@ -12,6 +12,7 @@
 }
 
 html {
+  color: var(--color-ink);
   font-family: var(--font-sans);
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
@@ -107,6 +108,12 @@ a {
 a:hover {
   text-decoration-thickness: 2px;
 }
+/* A link that stands alone on its line is a target of its own, so it gets the touch size. */
+.linkrow a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+}
 
 :focus-visible {
   outline: 2px solid var(--color-accent);
@@ -196,5 +203,19 @@ main:focus {
   *::after {
     animation: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Print is always dark ink on white paper, whatever the screen scheme. */
+@media print {
+  :root {
+    --color-paper: #ffffff;
+    --color-ink: #15131c;
+    --color-grey: #4a465c;
+    --color-line: #15131c33;
+    --color-accent: #15131c;
+    --color-muted: #4a465c;
+    --color-on-accent: #ffffff;
+    --wallpaper-opacity: 0;
   }
 }

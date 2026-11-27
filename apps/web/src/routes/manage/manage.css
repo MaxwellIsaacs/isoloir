@@ -4,6 +4,8 @@
   min-width: 0;
 }
 .manage__head {
+  /* The sharing controls sit low on a phone, where a thumb reaches them. */
+  padding-top: var(--spacing-fluid-lg);
   display: grid;
   gap: var(--spacing-fluid-xs);
   min-width: 0;
@@ -24,6 +26,7 @@
   min-width: 0;
 }
 .manage__share {
+  margin-top: var(--spacing-fluid-lg);
   display: grid;
   gap: var(--spacing-fluid-xs);
   min-width: 0;

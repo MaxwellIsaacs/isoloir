@@ -3,11 +3,8 @@
   gap: var(--spacing-fluid-2xl);
 }
 .how__nav {
-  position: sticky;
-  top: 0;
-  z-index: 2;
+  /* Not sticky: the site header is sticky and transparent, and a second sticky bar would sit under its text. */
   padding-block: 8px;
-  background: var(--color-paper);
 }
 .how__step {
   display: grid;

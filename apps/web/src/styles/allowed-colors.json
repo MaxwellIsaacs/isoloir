@@ -1,0 +1,15 @@
+{
+  "//": "Every colour the interface may draw, as computed rgb. Solid values are the token values in both colour schemes (styles/tokens.css). Translucent colours are a solid token at one of the listed alphas (hairlines, the modal shadow, the modal backdrop). Read by e2e/8.b-design.spec.ts.",
+  "solid": {
+    "paper": ["#e7e3f5", "#15131c"],
+    "ink": ["#15131c", "#e7e3f5"],
+    "grey": ["#6f6a82", "#a39eb8"],
+    "accent": ["#6a57e6", "#8f80f0"],
+    "white": ["#ffffff"],
+    "muted": ["#4a465c", "#bdb8d0"],
+    "on-accent": ["#ffffff", "#15131c"],
+    "qr-ink": ["#15131c"],
+    "qr-paper": ["#e7e3f5"]
+  },
+  "alphas": [0.1, 0.55, 0.72]
+}

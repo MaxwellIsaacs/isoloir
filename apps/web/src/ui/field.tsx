@@ -44,7 +44,7 @@ export function Field(props: FieldProps) {
         'aria-required': props.required ? 'true' : undefined,
       })}
       {props.error ? (
-        <p class="field__error" id={errorId}>
+        <p class="field__error" id={errorId} role="alert">
           <span class="sr-only">Error: </span>
           {props.error}
         </p>

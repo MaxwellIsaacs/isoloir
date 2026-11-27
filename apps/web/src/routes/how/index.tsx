@@ -113,7 +113,7 @@ export default function Route() {
           <Part ctx={ctx} />
         </section>
       ))}
-      <p class="text-body measure">
+      <p class="text-body measure linkrow">
         <a href="/honest">{CLOSING.lead}</a>
       </p>
     </div>

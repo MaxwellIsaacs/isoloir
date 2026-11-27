@@ -1,9 +1,21 @@
-// Stub from task 1.a. The owning task replaces this file.
+import { PageHead, useDocumentTitle } from '../../ui';
+import { copy } from './copy';
+
 export default function NotFound() {
+  useDocumentTitle('Page not found');
   return (
-    <>
-      <h1>Page not found</h1>
-      <p data-not-found="">There is nothing at this address.</p>
-    </>
+    <div data-not-found="">
+      <PageHead label={copy.label} title={copy.title}>
+        {copy.body}
+      </PageHead>
+      <p class="not-found__actions">
+        <a class="btn btn--primary" href="/">
+          {copy.home}
+        </a>
+        <a class="btn btn--secondary" href="/new">
+          {copy.create}
+        </a>
+      </p>
+    </div>
   );
 }

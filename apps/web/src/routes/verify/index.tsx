@@ -463,7 +463,7 @@ export default function Route() {
           {copy.limitsHeading}
         </h2>
         <p>{copy.limits}</p>
-        <p>
+        <p class="linkrow">
           <a href="/honest">{copy.honest}</a>
         </p>
       </section>

@@ -88,6 +88,7 @@ export const copy = {
     closed: 'This poll is already closed.',
     other: 'Something went wrong on the server. Try again in a moment.',
     retry: 'Try again',
+    startPoll: 'Start a poll',
     storage: 'This browser would not keep the organiser key. Download the organiser file so you do not lose it.',
   },
 } as const;

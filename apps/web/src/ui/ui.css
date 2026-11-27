@@ -68,8 +68,10 @@
 }
 .shell__nav a:hover,
 .shell__nav a[aria-current='page'] {
-  color: var(--color-accent);
   text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
 }
 .shell__main {
   display: block;
@@ -654,6 +656,9 @@ button.stepper__item {
   width: 100%;
   height: auto;
 }
+.qr svg {
+  fill: var(--color-qr-ink);
+}
 .qr__bg {
   fill: var(--color-qr-paper);
 }
@@ -845,4 +850,65 @@ button.stepper__item {
   margin: 2em 0;
   border: 0;
   border-top: 1px solid var(--color-line);
+}
+
+/* Small transitions on state change. Movement only: a fade would make contrast depend on when a scanner looks. Each is under 400 ms and uses the duration tokens, so reduced motion makes them 0s. */
+@keyframes sheet-in {
+  from {
+    transform: translateY(12px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes land-in {
+  from {
+    transform: translateY(8px);
+  }
+  to {
+    transform: none;
+  }
+}
+.sheet[open] {
+  animation: sheet-in var(--transition-duration-fast) var(--ease);
+}
+.vote__done,
+.empty {
+  animation: land-in var(--transition-duration) var(--ease);
+}
+
+/* Forced colours: bars and focus must not depend on background colour alone. */
+@media (forced-colors: active) {
+  .bar__fill {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .bar[data-winner='true'] .bar__fill {
+    background: Highlight;
+  }
+  .bar[data-winner='true'] .bar__track {
+    border-width: 3px;
+  }
+  .btn,
+  .option,
+  .sheet__close {
+    border: 1px solid ButtonText;
+  }
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    border-color: GrayText;
+  }
+  :focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
+  .shell__nav a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+  }
+}
+.not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-fluid-xs);
 }
