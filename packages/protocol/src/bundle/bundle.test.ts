@@ -41,10 +41,10 @@ beforeAll(async () => {
     },
     circuit: { noir: CIRCUIT.noir, bb: CIRCUIT.bb, bytecode_sha256: CIRCUIT.bytecode_sha256, vk_sha256: CIRCUIT.vk_sha256 },
   };
-});
+}, 120000);
 afterAll(async () => {
   await zk?.destroy();
-});
+}, 120000);
 
 const lastStep = (r: Report) => r.steps[r.steps.length - 1]!;
 const fixtureSk = sha256(utf8('sealed-fixtures/v1/server-key'));

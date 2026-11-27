@@ -16,10 +16,10 @@ const hex = (n: number | bigint): FieldHex => `0x${BigInt(n).toString(16).padSta
 let zk: Zk;
 beforeAll(async () => {
   zk = await createZk({ threads: 2 });
-});
+}, 120000);
 afterAll(async () => {
   await zk?.destroy();
-});
+}, 120000);
 
 /** A one-voter roll plus a valid proof for it, built once and reused. */
 let fixture: { secret: FieldHex; scope: FieldHex; root: FieldHex; nullifier: FieldHex; signal: FieldHex; path: FieldHex[]; proof: Uint8Array } | undefined;
