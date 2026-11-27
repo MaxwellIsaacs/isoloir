@@ -353,6 +353,10 @@ function Ballot(props: BallotProps) {
   );
   const waiting = busy && state.stage === 'waiting';
   const stageText = state.stage === 'waiting' ? copy.sealing : copy.sending;
+  // Sealing and sending are said once when they start, not on every progress tick.
+  useEffect(() => {
+    if (busy) announce(stageText);
+  }, [busy, stageText]);
 
   const notice = state.notice ? copy.notices[state.notice] : null;
   const noticeView = notice ? (

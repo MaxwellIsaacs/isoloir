@@ -11,9 +11,36 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BANNED_WORDS = ['seamless', 'powerful', 'elevate', 'unleash', 'revolutionary', 'military-grade', 'unhackable', 'trustless'];
 const SKIP_ATTRS = new Set(['className', 'class', 'href', 'src', 'id', 'htmlFor', 'for', 'key', 'type', 'rel', 'viewBox', 'd']);
 
-/** Returns a list of rule violations for one piece of copy. */
-export function checkText(text) {
+// Jargon belongs on the explainer pages only. Keyed by route directory under apps/web/src/routes.
+export const JARGON_ROUTES = new Set(['how', 'honest', 'log', 'verify']);
+// Not interface copy for the voter: workers, storage, dev aids.
+const JARGON_EXEMPT = /(^|\/)apps\/web\/src\/(prover|recount|lib)\/|(^|\/)apps\/web\/src\/routes\/(prover-dev|styleguide)\/|(^|\/)apps\/web\/src\/ui\/receipt-copy\.ts$/;
+const JARGON = /(^|[^\p{L}])(zero-knowledge|zero knowledge|merkle|nullifiers?|pedersen|proofs?)(?=$|[^\p{L}])/iu;
+export const MAX_COPY_LENGTH = 160;
+
+/** The route directory a file belongs to: routes/<name>/..., 'ui' for shared components, or null. */
+export function routeOf(fileName) {
+  const m = /apps\/web\/src\/routes\/([^/]+)\//.exec(fileName.replaceAll('\\', '/'));
+  if (m) return m[1];
+  if (/apps\/web\/src\/ui\//.test(fileName.replaceAll('\\', '/'))) return 'ui';
+  return null;
+}
+
+/**
+ * Returns a list of rule violations for one piece of copy.
+ * `opts.route` names the route directory the copy lives in; the jargon rule and the length rule
+ * apply everywhere except the long-form pages (how, honest, log, verify).
+ */
+export function checkText(text, opts = {}) {
   const out = [];
+  const route = opts.route ?? null;
+  const longForm = route !== null && JARGON_ROUTES.has(route);
+  if (!longForm && !opts.exempt) {
+    const jargon = JARGON.exec(text);
+    // A lone lowercase token such as 'proof' is a state name, not copy a person reads.
+    if (jargon && /\s/.test(text.trim())) out.push(`jargon "${jargon[2].toLowerCase()}" outside how, honest, log and verify`);
+    if (text.trim().length > MAX_COPY_LENGTH) out.push(`string over ${MAX_COPY_LENGTH} characters outside the long-form pages`);
+  }
   if (/[\p{L}\p{N}][)\]"'.,!?]*\s+(?<!\|)\|(?!\|)\s+[("'[]*[\p{L}\p{N}]/u.test(text)) out.push('vertical bar used as a separator');
   if (text.includes('—')) out.push('em dash');
   if (text.includes('–')) out.push('en dash');
@@ -64,14 +91,17 @@ function skipLiteral(node) {
 }
 
 /** Lints one source text. Returns [{line, text, problems}]. */
-export function lintSource(fileName, sourceText) {
+export function lintSource(fileName, sourceText, opts = {}) {
   const ext = extname(fileName);
+  const route = opts.route ?? routeOf(fileName);
+  const exempt = JARGON_EXEMPT.test(fileName.replaceAll('\\', '/'));
+  const check = (text) => checkText(text, { route, exempt });
   const findings = [];
   const add = (line, text, problems) => {
     if (problems.length) findings.push({ line, text: text.trim().slice(0, 120), problems });
   };
   if (!['.ts', '.tsx', '.js', '.jsx', '.mjs'].includes(ext)) {
-    sourceText.split('\n').forEach((l, i) => add(i + 1, l, checkText(l)));
+    sourceText.split('\n').forEach((l, i) => add(i + 1, l, check(l)));
     return findings;
   }
   const kind = ext === '.tsx' ? ts.ScriptKind.TSX : ext === '.jsx' ? ts.ScriptKind.JSX : ts.ScriptKind.TS;
@@ -81,12 +111,12 @@ export function lintSource(fileName, sourceText) {
   const visit = (node) => {
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) {
       const text = node.text;
-      if (!skipLiteral(node) && !URLISH.test(text) && !insideCodeElement(node) && !hasCopyOk(sf, node)) add(lineOf(node), text, checkText(text));
+      if (!skipLiteral(node) && !URLISH.test(text) && !insideCodeElement(node) && !hasCopyOk(sf, node)) add(lineOf(node), text, check(text));
     } else if (ts.isJsxText(node)) {
       if (node.text.trim() && !insideCodeElement(node) && !hasCopyOk(sf, node)) {
         const first = node.text.length - node.text.trimStart().length;
         const line = sf.getLineAndCharacterOfPosition(node.getStart(sf) + first).line + 1;
-        add(line, node.text.replace(/\s+/g, ' '), checkText(node.text));
+        add(line, node.text.replace(/\s+/g, ' '), check(node.text));
       }
     }
     ts.forEachChild(node, visit);
@@ -115,12 +145,25 @@ function main() {
   for (const file of walk(join(root, 'apps/web/src'))) targets.push(file);
   for (const file of walk(join(root, 'packages/server/src/og'))) targets.push(file);
   const files = targets.filter((f) => /\.(ts|tsx)$/.test(f) && !/\.test\.[^/]+$/.test(f));
-  for (const extra of process.argv.slice(2)) files.push(resolve(extra));
+  const args = process.argv.slice(2);
+  let asRoute = null;
+  const extras = [];
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--as-route') asRoute = args[++i];
+    else if (args[i].startsWith('--as-route=')) asRoute = args[i].slice('--as-route='.length);
+    else extras.push(args[i]);
+  }
+  if (asRoute === '') {
+    console.error('lint-copy: --as-route needs a route directory name');
+    process.exit(2);
+  }
+  for (const extra of extras) files.push(resolve(extra));
+  const forced = new Set(extras.map((e) => resolve(e)));
 
   let bad = 0;
   for (const file of files) {
     const rel = file.startsWith(root + '/') ? relative(root, file) : file;
-    for (const f of lintSource(file, readFileSync(file, 'utf8'))) {
+    for (const f of lintSource(file, readFileSync(file, 'utf8'), asRoute && forced.has(file) ? { route: asRoute } : {})) {
       bad++;
       console.error(`${rel}:${f.line}: ${f.problems.join(', ')}: ${JSON.stringify(f.text)}`);
     }

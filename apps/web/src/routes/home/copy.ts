@@ -8,6 +8,8 @@ export const copy = {
   how: 'How it works',
   honest: 'What it protects and what it does not',
   yours: 'Your polls',
+  noneTitle: 'No polls on this browser yet.',
+  noneBody: 'Polls you create or vote in appear here. Nothing is stored on the server for this list.',
   manage: 'Manage',
   ballot: 'Open ballot',
   unnamed: 'A poll on this browser',

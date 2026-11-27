@@ -203,7 +203,7 @@ function QuestionBlock(props: { def: PollDef; qi: number; t: TallyQuestion; coun
           <ResultBar key={r.index} row={r} total={total} />
         ))}
       </div>
-      <div class="sr-only">
+      <div class="sr-only results__table">
       <table data-table>
         <caption>{copy.tableCaption(q.prompt)}</caption>
         <thead>
@@ -333,7 +333,7 @@ function Problem(props: { load: Extract<Load, { kind: 'problem' }>; onRetry: () 
   const { load } = props;
   if (load.code === 'not_found') {
     return (
-      <Empty title={copy.notFoundTitle} action={<LinkButton href="/new">{copy.notFoundAction}</LinkButton>}>
+      <Empty level={1} title={copy.notFoundTitle} action={<LinkButton href="/new">{copy.notFoundAction}</LinkButton>}>
         {copy.notFoundBody}
       </Empty>
     );
@@ -341,20 +341,20 @@ function Problem(props: { load: Extract<Load, { kind: 'problem' }>; onRetry: () 
   const retry = <Button onClick={props.onRetry}>{copy.retry}</Button>;
   if (load.code === 'offline') {
     return (
-      <Empty title={copy.offlineTitle} action={retry}>
+      <Empty level={1} title={copy.offlineTitle} action={retry}>
         {copy.offlineBody}
       </Empty>
     );
   }
   if (load.code === 'rate_limited') {
     return (
-      <Empty title={copy.rateLimitedTitle} action={retry}>
+      <Empty level={1} title={copy.rateLimitedTitle} action={retry}>
         {copy.rateLimited(load.retry)}
       </Empty>
     );
   }
   return (
-    <Empty title={copy.errorTitle} action={retry}>
+    <Empty level={1} title={copy.errorTitle} action={retry}>
       {copy.errorBody}
     </Empty>
   );

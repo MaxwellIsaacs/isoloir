@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { page } from '@sealed/protocol/core';
 import { createApi } from '../../lib/api';
 import { vault } from '../../lib/vault';
-import { PageHead, useDocumentTitle } from '../../ui';
+import { Empty, PageHead, useDocumentTitle } from '../../ui';
 import { CreateForm } from '../create/create-form';
 import { copy } from './copy';
 import './home.css';
@@ -18,14 +18,16 @@ interface Mine {
 }
 
 /** Polls this browser created or voted in, read from the vault. */
-function useMine(): Mine[] {
+function useMine(): { mine: Mine[]; loaded: boolean } {
   const [mine, setMine] = useState<Mine[]>([]);
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     let live = true;
     let ids: string[];
     try {
       ids = vault.listPolls();
     } catch {
+      setLoaded(true);
       return;
     }
     const rows = ids.slice(0, MAX_LISTED).flatMap((id) => {
@@ -47,18 +49,20 @@ function useMine(): Mine[] {
         }
       }),
     ).then((list) => {
-      if (live) setMine(list.filter((x): x is Mine => x !== null));
+      if (!live) return;
+      setMine(list.filter((x): x is Mine => x !== null));
+      setLoaded(true);
     });
     return () => {
       live = false;
     };
   }, []);
-  return mine;
+  return { mine, loaded };
 }
 
 export default function Route() {
   useDocumentTitle('');
-  const mine = useMine();
+  const { mine, loaded } = useMine();
   return (
     <div class="home">
       <div>
@@ -84,11 +88,15 @@ export default function Route() {
         </li>
       </ul>
 
-      {mine.length > 0 ? (
-        <section aria-labelledby="your-polls">
-          <h2 class="heading" id="your-polls">
-            {copy.yours}
-          </h2>
+      <section aria-labelledby="your-polls">
+        <h2 class="heading" id="your-polls">
+          {copy.yours}
+        </h2>
+        {!loaded ? null : mine.length === 0 ? (
+          <Empty class="home__empty" level={3} title={copy.noneTitle}>
+            {copy.noneBody}
+          </Empty>
+        ) : (
           <ul class="home__polls">
             {mine.map((p) => (
               <li class="home__poll" key={p.id}>
@@ -97,8 +105,8 @@ export default function Route() {
               </li>
             ))}
           </ul>
-        </section>
-      ) : null}
+        )}
+      </section>
     </div>
   );
 }

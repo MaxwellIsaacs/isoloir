@@ -56,3 +56,6 @@
   align-items: center;
   min-height: var(--touch-min);
 }
+.home__empty {
+  margin-top: var(--spacing-fluid-xs);
+}

@@ -283,6 +283,7 @@ export default function Route(props: { id?: string }) {
     return (
       <div class="manage">
         <Empty
+          level={1}
           title={load.code === 'unauthorized' ? copy.errors.unauthorized : errorText(load.code, load.retry)}
           action={
             load.code === 'unauthorized' ? (
@@ -291,7 +292,13 @@ export default function Route(props: { id?: string }) {
                   {copy.noKey.ballot}
                 </LinkButton>
               </div>
-            ) : load.code === 'not_found' ? undefined : (
+            ) : load.code === 'not_found' ? (
+              <div class="manage__row">
+                <LinkButton href="/new" variant="secondary">
+                  {copy.errors.startPoll}
+                </LinkButton>
+              </div>
+            ) : (
               <Button variant="secondary" onClick={() => setAttempt((n) => n + 1)}>
                 {copy.errors.retry}
               </Button>
