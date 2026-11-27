@@ -1,0 +1,53 @@
+# Sealed: Caddy site block template. On the homelab each app runs its own Caddy as a user unit,
+# and the Cloudflare tunnel points at that Caddy over plain HTTP on loopback, so the site address
+# is http://127.0.0.1:8835 (TLS ends at Cloudflare). Run it on its own with
+#   caddy run --config deploy/Caddyfile --adapter caddyfile
+# or paste the site block into another Caddyfile.
+#
+# Rules this block keeps:
+# - The app sets its own security headers (COOP, COEP, CORP, CSP, Referrer-Policy and the rest).
+#   They pass through untouched: no header_down lines remove or rewrite them. The proving code in
+#   the browser needs Cross-Origin-Opener-Policy and Cross-Origin-Embedder-Policy.
+# - No access log, so no client address is written anywhere.
+# - X-Forwarded-For is set to the client address (from Cf-Connecting-IP behind the tunnel). The
+#   app trusts it (SEALED_TRUST_PROXY=1) only to key its rate limits through an HMAC and never
+#   stores it.
+# - Compression for ordinary responses, never for text/event-stream, and SSE is flushed at once.
+{
+	auto_https off
+	servers {
+		# Only cloudflared (and local processes) can reach a loopback listener, so the client
+		# address it reports in Cf-Connecting-IP is taken as the client IP.
+		trusted_proxies static 127.0.0.1/32 ::1/128
+		client_ip_headers Cf-Connecting-IP X-Forwarded-For
+	}
+}
+
+http://127.0.0.1:8835 {
+	# No `log` directive: Caddy writes no access log for this site.
+
+	@compressible {
+		not header Accept text/event-stream
+		not path /api/polls/*/events
+	}
+	# The response match lists the compressible types by name, so text/event-stream is never
+	# compressed even if a stream is served under another path.
+	encode @compressible zstd gzip {
+		match {
+			header Content-Type text/html*
+			header Content-Type text/css*
+			header Content-Type text/plain*
+			header Content-Type application/json*
+			header Content-Type application/javascript*
+			header Content-Type text/javascript*
+			header Content-Type application/wasm*
+			header Content-Type image/svg+xml*
+		}
+	}
+
+	reverse_proxy 127.0.0.1:8830 {
+		header_up X-Forwarded-For {client_ip}
+		# Write server-sent events to the client as soon as they arrive.
+		flush_interval -1
+	}
+}
