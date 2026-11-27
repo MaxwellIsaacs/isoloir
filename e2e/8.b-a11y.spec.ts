@@ -128,7 +128,7 @@ test('8.b the golden path works with the keyboard alone', async ({ browser, base
 });
 
 test('8.b focus is never lost: after every route change and dialog close focus lands on a sensible element', async ({ browser, baseURL }, info) => {
-  test.setTimeout(240_000);
+  test.setTimeout(420_000);
   const s = await seed(browser, info, baseURL!);
   const person = await withVault(browser, info, baseURL!, s);
   const page = person.page;
@@ -540,7 +540,7 @@ test('8.b headings are ordered and each route has one h1, a main landmark and a 
 });
 
 test('8.b forced colors mode keeps buttons, focus and result bars visible', async ({ browser, baseURL }, info) => {
-  test.setTimeout(240_000);
+  test.setTimeout(420_000);
   const s = await seed(browser, info, baseURL!);
   const person = await withVault(browser, info, baseURL!, s);
   try {

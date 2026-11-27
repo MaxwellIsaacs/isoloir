@@ -852,24 +852,20 @@ button.stepper__item {
   border-top: 1px solid var(--color-line);
 }
 
-/* Small transitions on state change. Each is under 400 ms and uses the duration tokens, so reduced motion makes them 0s. */
+/* Small transitions on state change. Movement only: a fade would make contrast depend on when a scanner looks. Each is under 400 ms and uses the duration tokens, so reduced motion makes them 0s. */
 @keyframes sheet-in {
   from {
-    opacity: 0;
     transform: translateY(12px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
 @keyframes land-in {
   from {
-    opacity: 0;
     transform: translateY(8px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
