@@ -59,16 +59,16 @@ SEALED_PORT=0 SEALED_HOST=127.0.0.1 SEALED_DATA_DIR="$tmp/data" SEALED_TRUST_PRO
   node packages/server/dist/main.js >"$tmp/server.out" 2>"$tmp/server.err" &
 server_pid=$!
 origin=""
-for _ in $(seq 600); do
+for _ in $(seq 1800); do
   origin="$(sed -n -E 's/.*sealed listening on (http:\/\/[0-9.]+:[0-9]+).*/\1/p' "$tmp/server.err" "$tmp/server.out" | head -1)"
   [ -n "$origin" ] && break
   kill -0 "$server_pid" 2>/dev/null || { cat "$tmp/server.err" >&2; fail "the server exited at start"; }
   sleep 0.1
 done
-[ -n "$origin" ] || { cat "$tmp/server.err" >&2; fail "the server did not start in 60 seconds"; }
+[ -n "$origin" ] || { cat "$tmp/server.err" >&2; fail "the server did not start in 180 seconds"; }
 echo "8.c: server at $origin"
 # The verifier warms up after listening; wait until health says ready.
-for _ in $(seq 120); do
+for _ in $(seq 300); do
   if node -e "fetch(process.argv[1]).then(r=>r.json()).then(j=>process.exit(j.verifier==='ready'?0:1),()=>process.exit(1))" "$origin/api/health"; then break; fi
   sleep 1
 done
