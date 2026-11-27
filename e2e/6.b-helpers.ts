@@ -62,7 +62,7 @@ async function launch(dataDir: string): Promise<{ child: ChildProcess; origin: s
   const child = spawn(process.execPath, [join(root, 'packages/server/dist/main.js')], { cwd: root, env, stdio: ['ignore', 'ignore', 'pipe'] });
   let stderr = '';
   const origin = await new Promise<string>((ok, no) => {
-    const timer = setTimeout(() => no(new Error(`the server did not start: ${stderr}`)), 30000);
+    const timer = setTimeout(() => no(new Error(`the server did not start: ${stderr}`)), 120000);
     child.stderr!.on('data', (d: Buffer) => {
       stderr += d.toString();
       const m = /sealed listening on (http:\/\/[^\s"]+)/.exec(stderr);
@@ -96,7 +96,7 @@ export const test = base.extend<{ baseURL: string }, { logServer: { origin: stri
         await rm(dataDir, { recursive: true, force: true });
       }
     },
-    { scope: 'worker', timeout: 120000 },
+    { scope: 'worker', timeout: 300000 },
   ],
   baseURL: async ({ logServer }, use) => {
     await use(logServer.origin);

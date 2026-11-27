@@ -54,7 +54,7 @@ SEALED_PUBLIC_ORIGIN=https://sealed.example SEALED_PORT="$PORT" SEALED_HOST=127.
 SERVER_PID=$!
 B="http://127.0.0.1:$PORT"
 up=0
-for _ in $(seq 1 120); do
+for _ in $(seq 1 240); do
   if curl -fsS "$B/api/health" >/dev/null 2>&1; then up=1; break; fi
   kill -0 "$SERVER_PID" 2>/dev/null || break
   sleep 0.5

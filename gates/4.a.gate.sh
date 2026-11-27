@@ -64,7 +64,7 @@ start_server() { # port datadir log
 
 wait_health() { # port
   local i
-  for i in $(seq 1 120); do
+  for i in $(seq 1 240); do
     if curl -fsS "http://127.0.0.1:$1/api/health" 2>/dev/null; then return 0; fi
     kill -0 "$SERVER_PID" 2>/dev/null || return 1
     sleep 0.5

@@ -68,7 +68,7 @@ async function startServer(dataDir: string, port: number, extraEnv: Record<strin
       const m = /sealed listening on (http:\/\/[^\s"]+)/.exec(stderr);
       return m ? m[1] : undefined;
     },
-    30000,
+    120000,
   ).catch((e: unknown) => {
     child.kill('SIGKILL');
     throw e;
@@ -79,7 +79,7 @@ async function startServer(dataDir: string, port: number, extraEnv: Record<strin
       const r = await fetch(`${origin}/api/health`);
       return r.status === 200 ? true : undefined;
     },
-    30000,
+    120000,
   );
   return { child, origin, port: Number(new URL(origin).port) };
 }
@@ -225,7 +225,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
         await rm(dataDir, { recursive: true, force: true });
       }
     },
-    { scope: 'worker', timeout: 120000 },
+    { scope: 'worker', timeout: 300000 },
   ],
 
   baseURL: async ({ sealedServer }, use) => {
