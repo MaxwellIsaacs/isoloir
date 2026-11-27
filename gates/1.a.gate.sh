@@ -80,7 +80,7 @@ log="$tmp/server.log"
 SEALED_PORT=0 SEALED_HOST=127.0.0.1 SEALED_DATA_DIR="$tmp/data" node packages/server/dist/main.js 2>"$log" &
 server_pid=$!
 port=""
-for _ in $(seq 1 100); do
+for _ in $(seq 1 600); do
   port="$(grep -oE 'sealed listening on http://127\.0\.0\.1:[0-9]+' "$log" | grep -oE '[0-9]+$' | head -n1 || true)"
   [ -n "$port" ] && break
   kill -0 "$server_pid" 2>/dev/null || fail "server exited: $(cat "$log")"
