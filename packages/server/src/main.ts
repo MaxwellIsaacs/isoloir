@@ -24,9 +24,19 @@ export async function main(params: ComposeParams = {}): Promise<void> {
 
   // A client that proves for several seconds between two requests reuses its connection. Node's default of
   // 5 seconds would close it first, and a POST on a closed connection is not retried by fetch.
-  const http = server as unknown as { keepAliveTimeout?: number; headersTimeout?: number; closeIdleConnections?: () => void };
+  const http = server as unknown as {
+    keepAliveTimeout?: number;
+    headersTimeout?: number;
+    closeIdleConnections?: () => void;
+    prependListener?: (event: 'request', fn: (req: unknown, res: { sendDate: boolean }) => void) => void;
+  };
   http.keepAliveTimeout = 65_000;
   http.headersTimeout = 66_000;
+  // No per-request timestamp leaves the server (task 9.a): the Date header is a second-precision
+  // clock on every response, and the log order is the only timing the design publishes.
+  http.prependListener?.('request', (_req, res) => {
+    res.sendDate = false;
+  });
 
   let closing = false;
   const shutdown = (): void => {

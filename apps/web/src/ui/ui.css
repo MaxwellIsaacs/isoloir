@@ -76,6 +76,10 @@
 .shell__main {
   display: block;
   padding-block: var(--spacing-fluid-lg) var(--spacing-fluid-2xl);
+  /* The footer starts below the first screen, so a route that renders after the shell never pushes
+     it (no layout shift while a page loads; task 9.a). */
+  min-height: 100dvh;
+  box-sizing: border-box;
 }
 .shell__foot {
   display: flex;

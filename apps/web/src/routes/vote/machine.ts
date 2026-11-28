@@ -312,7 +312,9 @@ export async function runLoad(deps: Deps, id: string, io: Io & { invite?: string
     io.emit({ type: 'loadFailed', code: 'invite_required' });
     return;
   }
-  deps.prover.warm().catch(() => undefined);
+  // The prover (bb.js, the circuit, the reference string) is fetched only when a proof is needed:
+  // a returning voter with a stored credential loads none of it (task 9.a).
+  if (!voter?.credential) deps.prover.warm().catch(() => undefined);
   await runCredential(deps, id, io, invite, false);
 }
 

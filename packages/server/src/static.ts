@@ -6,7 +6,9 @@ import { isPollId } from '@sealed/protocol/core';
 // renders an unsealed results page never loads it.
 import type { Question, Tally, TallyQuestion } from '@sealed/protocol/tally';
 import type { Ctx, PollView } from './context.js';
+import { COMPRESSIBLE, CompressedCache, compress, pickEncoding } from './compress.js';
 import { rewriteHead, truncate, type HeadMeta } from './og/head.js';
+import { VOTE_ENTRY, closureOf, manifestReader, withPreloads } from './preload.js';
 import { rendererFor } from './og/render.js';
 import { GENERIC_META, POLL_DESCRIPTION_OPEN, POLL_DESCRIPTION_SEALED, SITE_META } from './og/site-meta.js';
 import { resultsOpen } from './og/state.js';
@@ -28,15 +30,18 @@ const TYPES: Record<string, string> = {
   '.map': 'application/json; charset=utf-8',
 };
 
-async function readIfFile(path: string): Promise<Buffer | null> {
+async function readIfFile(path: string): Promise<{ body: Buffer; version: string } | null> {
   try {
     const s = await stat(path);
     if (!s.isFile()) return null;
-    return await readFile(path);
+    return { body: await readFile(path), version: `${s.mtimeMs}:${s.size}` };
   } catch {
     return null;
   }
 }
+
+/** The vote page is /p/:id with nothing after the id. */
+const isVotePath = (pathname: string): boolean => /^\/p\/[^/]+\/?$/.test(pathname);
 
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
 
@@ -114,6 +119,8 @@ async function pageFor(ctx: Ctx, pathname: string): Promise<Page> {
 export function mountStatic(app: Hono, ctx: Ctx): void {
   const root = normalize(ctx.config.webDir);
   const renderer = rendererFor(ctx);
+  const manifest = manifestReader(root);
+  const compressed = new CompressedCache();
   let template: { mtimeMs: number; html: string } | null = null;
 
   /** The built index.html, read once and again only if the file changes. */
@@ -138,7 +145,12 @@ export function mountStatic(app: Hono, ctx: Ctx): void {
     if (origin && p.image && (await renderer.available())) {
       image = p.image === 'poll' ? `${origin}/og/p/${p.pollId}.png` : `${origin}/og/site.png`;
     }
-    return rewriteHead(html, { ...p.meta, image });
+    let out = rewriteHead(html, { ...p.meta, image });
+    if (isVotePath(pathname)) {
+      const m = await manifest();
+      if (m) out = withPreloads(out, closureOf(m, VOTE_ENTRY));
+    }
+    return out;
   }
 
   app.all('*', async (c) => {
@@ -159,7 +171,9 @@ export function mountStatic(app: Hono, ctx: Ctx): void {
     if (file !== root && !file.startsWith(root + sep)) {
       return c.json({ error: { code: 'bad_request', message: 'Bad path.' } }, 400);
     }
-    let body = pathname.endsWith('/') ? null : await readIfFile(file);
+    const found = pathname.endsWith('/') ? null : await readIfFile(file);
+    let body: Uint8Array | null = found?.body ?? null;
+    let version = found?.version ?? '';
     let served = file;
     if (!body) {
       // A path that names a file (has an extension) but does not exist is a real 404.
@@ -168,6 +182,7 @@ export function mountStatic(app: Hono, ctx: Ctx): void {
       const html = await page(pathname, c.req.header('host'));
       if (html === null) return c.json({ error: { code: 'not_found', message: 'The web app is not built.' } }, 404);
       body = Buffer.from(html, 'utf8');
+      version = '';
     }
     const ext = extname(served);
     const hashed = pathname.startsWith('/assets/') && served === file;
@@ -175,6 +190,17 @@ export function mountStatic(app: Hono, ctx: Ctx): void {
       'Content-Type': TYPES[ext] ?? 'application/octet-stream',
       'Cache-Control': hashed ? 'public, max-age=31536000, immutable' : ext === '.html' ? 'no-cache' : 'public, max-age=3600',
     };
+    if (COMPRESSIBLE.has(ext)) {
+      headers['Vary'] = 'Accept-Encoding';
+      const encoding = pickEncoding(c.req.header('accept-encoding'));
+      if (encoding && body.byteLength > 256) {
+        const raw = body;
+        // Files are compressed once per version and kept; the per-request HTML is compressed as it goes.
+        body = version ? await compressed.get(served, version, encoding, () => raw) : await compress(raw, encoding);
+        headers['Content-Encoding'] = encoding;
+      }
+    }
+    headers['Content-Length'] = String(body.byteLength);
     return new Response(method === 'HEAD' ? null : new Uint8Array(body), { status: 200, headers });
   });
 }

@@ -1,4 +1,11 @@
 {
-  "eagerTotalGzipKB": 90,
-  "eagerChunkGzipKB": 60
+  "//": "Bundle budgets (task 1.a, tightened by task 9.a to what the built site measures plus headroom). Sizes the server sends: brotli for text, raw for fonts.",
+  "eagerTotalGzipKB": 30,
+  "eagerChunkGzipKB": 16,
+  "fonts": ["fonts/newsreader-latin-wght-normal.woff2", "fonts/hanken-grotesk-latin-wght-normal.woff2", "fonts/source-sans-3-latin-wght-normal.woff2"],
+  "routes": {
+    "vote": { "entry": "src/routes/vote/index.tsx", "maxCompressedBytes": 153600 },
+    "how": { "entry": "src/routes/how/index.tsx", "maxCompressedBytes": 122880 },
+    "honest": { "entry": "src/routes/honest/index.tsx", "maxCompressedBytes": 122880 }
+  }
 }

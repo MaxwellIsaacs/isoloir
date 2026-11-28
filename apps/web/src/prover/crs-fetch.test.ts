@@ -73,7 +73,7 @@ describe('vendored crs', () => {
     const manifest = JSON.parse(readFileSync(join(here, '../../../../scripts/crs.manifest.json'), 'utf8')) as {
       files: { name: string; length: number; sha256: string }[];
     };
-    expect(manifest.files.map((f) => f.name).sort()).toEqual(['g1_compressed.dat', 'g2.dat', 'grumpkin_g1_v2.dat']);
+    expect(manifest.files.map((f) => f.name).sort()).toEqual(['g1_compressed.dat', 'g1_uncompressed.dat', 'g2.dat']);
     for (const f of manifest.files) {
       const buf = readFileSync(join(crsDir, f.name));
       expect(buf.length).toBe(f.length);

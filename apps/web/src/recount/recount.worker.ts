@@ -1,19 +1,17 @@
 /// <reference lib="webworker" />
 // The recount worker: builds the Engine from @sealed/zk/browser, runs the shared verifyBundle and
 // forwards its progress. It checks one proof at a time. The main thread stops it by terminating it.
-import { Barretenberg } from '@aztec/bb.js';
 import { verifyBundle, type Engine } from '@sealed/protocol/bundle';
 import { CIRCUIT, MerkleTree, createZk } from '@sealed/zk/browser';
 import { createCrsFetch } from '../prover/crs-fetch';
+import { installSelfHostedSrs } from '../prover/srs';
 import type { RecountRequest, RecountResponse } from './messages';
 
 const ctx = self as unknown as DedicatedWorkerGlobalScope;
 
 // Same self-hosted reference string as the prover: nothing leaves this origin.
-const SRS_SIZE = 2 ** 17;
 ctx.fetch = createCrsFetch(ctx.fetch.bind(ctx), ctx.location.origin);
-const originalNew = Barretenberg.new.bind(Barretenberg);
-Barretenberg.new = ((options = {}) => originalNew({ srsSize: SRS_SIZE, ...options })) as typeof Barretenberg.new;
+installSelfHostedSrs();
 
 const post = (m: RecountResponse) => ctx.postMessage(m);
 

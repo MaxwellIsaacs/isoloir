@@ -32,7 +32,9 @@ const zkArtifacts: Plugin = {
 
 export default defineConfig({
   plugins: [preact(), zkArtifacts],
-  build: { target: 'es2022', outDir: 'dist', emptyOutDir: true },
+  // The manifest lets the server preload the vote route's chunks and lets scripts/check-budgets.mjs
+  // measure each route's eager payload (task 9.a).
+  build: { target: 'es2022', outDir: 'dist', emptyOutDir: true, manifest: true },
   worker: { format: 'es' },
   optimizeDeps: {
     exclude: ['@aztec/bb.js', '@noir-lang/noir_js', '@noir-lang/noirc_abi', '@noir-lang/acvm_js'],

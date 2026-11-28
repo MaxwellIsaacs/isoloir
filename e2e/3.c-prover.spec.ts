@@ -33,7 +33,7 @@ test.describe('browser prover', () => {
     expect(r.threads).toBeGreaterThanOrEqual(1);
     expect(r.isolated).toBe(true);
     // The reference string came from our own origin.
-    expect(seen.some((u) => u.includes('/crs/g1_compressed.dat'))).toBe(true);
+    expect(seen.some((u) => u.includes('/crs/g1_uncompressed.dat'))).toBe(true);
     expect(seen.some((u) => /aztec/.test(u))).toBe(false);
   });
 

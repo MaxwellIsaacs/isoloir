@@ -6,6 +6,33 @@ export { checkCommitment, checkCreate, hashInviteToken } from './validate.js';
 
 const notFound = (): SealedError => new SealedError('not_found', 'No such poll.');
 
+/**
+ * The counts of the poll view are quantised to whole seconds (task 9.a): the first read of a poll
+ * in a second takes a snapshot and every read until the next second sees that snapshot, so an
+ * observer polling the endpoint cannot bin a ballot's arrival more finely than one second (the
+ * same step as the event stream). The status is never cached.
+ */
+export const COUNTS_BIN_MS = 1000;
+interface Counts {
+  bin: number;
+  roll_size: number;
+  ballot_count: number;
+}
+const counts = new Map<string, Counts>();
+const COUNTS_MAX = 10000;
+
+export function quantisedCounts(view: { pollId: string; rollSize: number; ballotCount: number }, now = Date.now()): { roll_size: number; ballot_count: number } {
+  const bin = Math.floor(now / COUNTS_BIN_MS);
+  const have = counts.get(view.pollId);
+  if (have && have.bin === bin) return { roll_size: have.roll_size, ballot_count: have.ballot_count };
+  if (counts.size >= COUNTS_MAX) {
+    for (const [id, c] of counts) if (c.bin !== bin) counts.delete(id);
+  }
+  const fresh = { bin, roll_size: view.rollSize, ballot_count: view.ballotCount };
+  counts.set(view.pollId, fresh);
+  return { roll_size: fresh.roll_size, ballot_count: fresh.ballot_count };
+}
+
 /** The id format check comes first, then exactly one lookup. */
 export function requirePoll(ctx: Ctx, pollId: string) {
   const view = isPollId(pollId) ? ctx.ledger.poll(pollId) : null;
@@ -36,8 +63,7 @@ export function readPoll(ctx: Ctx, pollId: string): GetPollResponse {
       def: view.def,
       seal_pk: view.sealPk,
       status: view.status,
-      roll_size: view.rollSize,
-      ballot_count: view.ballotCount,
+      ...quantisedCounts(view),
       ...(view.sealSk === undefined ? {} : { seal_sk: view.sealSk }),
     },
     checkpoint: head.checkpoint,

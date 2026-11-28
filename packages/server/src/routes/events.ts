@@ -26,7 +26,6 @@ export function register(app: Hono, ctx: Ctx): void {
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
         let done = false;
-        let last = 0;
         let pending: ReturnType<typeof setTimeout> | null = null;
         const send = (text: string): void => {
           if (done) return;
@@ -40,18 +39,15 @@ export function register(app: Hono, ctx: Ctx): void {
           pending = null;
           const v = ctx.ledger.poll(id);
           if (!v) return;
-          last = Date.now();
           // Counts of people, never of options.
           send(`event: state\ndata: ${JSON.stringify({ status: v.status, roll_size: v.rollSize, ballot_count: v.ballotCount })}\n\n`);
         };
         const unsubscribe = ctx.bus.on(id, () => {
           if (done || pending) return;
-          const wait = COALESCE_MS - (Date.now() - last);
-          if (wait <= 0) state();
-          else {
-            pending = setTimeout(state, wait);
-            pending.unref?.();
-          }
+          // One event per whole second at most, sent on the second boundary (task 9.a): a listener
+          // learns that something was appended, not when within the second it arrived.
+          pending = setTimeout(state, COALESCE_MS - (Date.now() % COALESCE_MS));
+          pending.unref?.();
         });
         const heartbeat = setInterval(() => send(': keepalive\n\n'), HEARTBEAT_MS);
         heartbeat.unref?.();

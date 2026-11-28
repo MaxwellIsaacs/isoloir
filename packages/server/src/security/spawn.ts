@@ -104,6 +104,14 @@ async function start(opts: SpawnOptions) {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/**
+ * The poll view's counts are quantised to whole seconds (task 9.a, services/polls). A test that
+ * reads the view right after a write waits for the next second so it sees the write.
+ */
+export const nextCountsBin = async (): Promise<void> => {
+  await sleep(1000 - (Date.now() % 1000) + 20);
+};
+
 /** Starts the server and waits for its listening line and a healthy /api/health. */
 export async function spawnServer(opts: SpawnOptions = {}): Promise<Running> {
   const s = await start(opts);

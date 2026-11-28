@@ -25,7 +25,7 @@ import { closePoll, tallyOf } from '../services/lifecycle/index.js';
 import type { Store } from '../store/index.js';
 import { closeSharedVerifier, createTestPoll, makeTestCtx, sharedVerifier, type TestCtx, type TestPoll } from '../testing/harness.js';
 import { fetchEntries, postJoin, randomCommitment, createPoll, type Poll } from './client.js';
-import { http, noLimits, spawnServer, type Running } from './spawn.js';
+import { http, nextCountsBin, noLimits, spawnServer, type Running } from './spawn.js';
 
 const field = (): string => randomCommitment();
 
@@ -210,6 +210,7 @@ describe('integrity', () => {
     const app = createApp(ctx);
     const poll = await createTestPoll(ctx, { results: 'live', unseal: 'organiser', revote: true, max_voters: 100 });
     const check = async (expectBallots: number, expectRoll: number): Promise<void> => {
+      await nextCountsBin();
       const results = (await (await app.request(`/api/polls/${poll.pollId}/results`)).json()) as { ballot_count: number; roll_size: number; tally?: { ballots: number; counted: number; spoiled: number; questions: { counts: number[] }[] } };
       const view = ((await (await app.request(`/api/polls/${poll.pollId}`)).json()) as { poll: { ballot_count: number; roll_size: number } }).poll;
       const entries = ctx.store.getEntries(poll.pollId, 0, 1000);
@@ -279,6 +280,7 @@ describe('integrity', () => {
         const joins = entries.filter((e) => e.type === 'join').map((e) => e.body.commitment);
         const roll = (await http(server.origin, 'GET', `/api/polls/${poll.pollId}/roll`)).json as { commitments: string[] };
         expect(roll.commitments).toEqual(joins);
+        await nextCountsBin();
         const view = (await http(server.origin, 'GET', `/api/polls/${poll.pollId}`)).json.poll;
         expect(view.roll_size).toBe(joins.length);
         for (const a of acked) {

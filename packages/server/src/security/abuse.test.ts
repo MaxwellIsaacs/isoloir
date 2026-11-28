@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { fromB64u, toB64u } from '@sealed/protocol/core';
 import { newInviteToken } from '@sealed/protocol/crypto';
 import { createPoll, expectedProofLength, forgedBallot, getRoll, postBallot, postJoin, randomCommitment, tryCreatePoll } from './client.js';
-import { http, spawnServer, tmpDir, type Running } from './spawn.js';
+import { http, nextCountsBin, spawnServer, tmpDir, type Running } from './spawn.js';
 
 const PROOF_LEN = expectedProofLength((p) => readFileSync(p, 'utf8'));
 let server: Running;
@@ -67,10 +67,12 @@ describe('abuse and limits', () => {
     expect(statuses.get(429) ?? 0).toBeGreaterThanOrEqual(4980);
     expect([...statuses.keys()].every((s) => s === 403 || s === 429)).toBe(true);
     expect(Number(retryAfter)).toBeGreaterThan(0);
+    await nextCountsBin();
     const view = await http(server.origin, 'GET', `/api/polls/${poll.pollId}`);
     expect(view.json.poll.roll_size).toBe(0);
     // A holder of a real invite, from another client, is not locked out.
     expect((await postJoin(poll, randomCommitment(), poll.invites[0]!, client())).status).toBe(201);
+    await nextCountsBin();
     expect((await http(server.origin, 'GET', `/api/polls/${poll.pollId}`)).json.poll.roll_size).toBe(1);
   }, 300000);
 

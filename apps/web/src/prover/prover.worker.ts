@@ -3,23 +3,16 @@
 // loads any of it (see index.ts).
 import { H, toB64u, toField, utf8 } from '@sealed/protocol/core';
 import { MerkleTree, type FieldHex, type Zk } from '@sealed/zk/browser';
-import { Barretenberg } from '@aztec/bb.js';
 import { createZk } from '@sealed/zk/browser';
 import { createCrsFetch } from './crs-fetch';
+import { installSelfHostedSrs } from './srs';
 import type { Credential, ProverErrorCode, WarmInfo, WorkerRequest, WorkerResponse } from './messages';
 
 const ctx = self as unknown as DedicatedWorkerGlobalScope;
 
-// 2^17 G1 points (the smallest size bb.js accepts for compressed data) cover the 32,768 dyadic gates and keep the vendored CRS small.
-const SRS_SIZE = 2 ** 17;
-
-// Before bb.js starts: every fetch goes through the wrapper, so the CRS comes from /crs/ and
-// nothing else leaves this origin.
+// Every fetch goes through the wrapper, so nothing but this origin is ever asked for anything.
 ctx.fetch = createCrsFetch(ctx.fetch.bind(ctx), ctx.location.origin);
-
-// createZk does not expose bb.js's srsSize option; bb.js would otherwise ask for 2^19 points (16 MB).
-const originalNew = Barretenberg.new.bind(Barretenberg);
-Barretenberg.new = ((options = {}) => originalNew({ srsSize: SRS_SIZE, ...options })) as typeof Barretenberg.new;
+installSelfHostedSrs();
 
 class WorkerError extends Error {
   constructor(

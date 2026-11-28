@@ -3,15 +3,18 @@
 //   node scripts/fetch-crs.mjs           download the byte ranges below and write the manifest
 //   node scripts/fetch-crs.mjs --check   verify the committed files against the manifest (no network)
 //
-// What bb.js asks for (node_modules/@aztec/bb.js/dest/browser/crs/net_crs.js):
-//   g1_compressed.dat      Range bytes=0-(srsSize*32-1)   srsSize is passed by the prover worker
+// Downloaded (what bb.js would ask for, node_modules/@aztec/bb.js/dest/browser/crs/net_crs.js):
+//   g1_compressed.dat      Range bytes=0-(srsSize*32-1)   2^17 points, the smallest the compressed decoder accepts
 //   g2.dat                 the whole file (128 bytes)
-//   grumpkin_g1_v2.dat     Range bytes=0-(2^16*64-1)      fixed by bb.js
-// The sealed_ballot circuit has 28,680 gates (32,768 dyadic), so 2^17 G1 points are enough (the compressed format must be a multiple of 2^17 points).
+// Derived (scripts/9.a-crs-uncompressed.mjs): g1_uncompressed.dat, the first 2^15 + 1 points in
+// bb's 64 byte form. The browser provers load that file and g2.dat (apps/web/src/prover/srs.ts);
+// the sealed_ballot circuit has 28,680 gates (32,768 dyadic), so 2^15 + 1 points are enough.
+// bb.js's Grumpkin string (grumpkin_g1_v2.dat) is not vendored: only its recursive flavours use it (task 9.a).
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { UNCOMPRESSED_NAME, UNCOMPRESSED_POINTS, deriveUncompressed } from './9.a-crs-uncompressed.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'apps/web/public/crs');
@@ -22,8 +25,8 @@ export const SRS_SIZE = 2 ** 17;
 const FILES = [
   { name: 'g1_compressed.dat', length: SRS_SIZE * 32 },
   { name: 'g2.dat', length: null },
-  { name: 'grumpkin_g1_v2.dat', length: 2 ** 16 * 64 },
 ];
+const DERIVED = [{ name: UNCOMPRESSED_NAME, length: UNCOMPRESSED_POINTS * 64 }];
 
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
@@ -51,7 +54,7 @@ function check() {
   }
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
   let bad = 0;
-  for (const f of FILES) {
+  for (const f of [...FILES, ...DERIVED]) {
     if (!manifest.files.some((m) => m.name === f.name)) {
       console.error(`fetch-crs: ${f.name} is not in the manifest`);
       bad++;
@@ -87,6 +90,9 @@ async function main() {
     files.push({ name: f.name, length: buf.length, sha256: sha256(buf) });
     console.log(`fetch-crs: ${f.name} ${buf.length} bytes`);
   }
+  const derived = await deriveUncompressed(SRS_SIZE);
+  files.push(derived);
+  console.log(`fetch-crs: ${derived.name} ${derived.length} bytes (derived)`);
   writeFileSync(manifestPath, `${JSON.stringify({ srsSize: SRS_SIZE, files }, null, 2)}\n`);
 }
 
