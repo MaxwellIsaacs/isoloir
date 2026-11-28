@@ -189,11 +189,12 @@ describe('ballot page machine', () => {
     expect(stored.credential).toBeDefined();
     expect(stored.joined?.index).toBe(0);
 
-    // Second visit: nothing is proved or sent, the stored credential is used.
+    // Second visit: nothing is proved or sent, the stored credential is used, and since task 9.a
+    // the prover is not even warmed (no wasm or reference string is fetched).
     calls.length = 0;
     events.length = 0;
     await runLoad(deps, id, io);
-    expect(calls).toEqual(['warm']);
+    expect(calls).toEqual([]);
     expect(events[0]).toMatchObject({ type: 'loaded', hasCredential: true, joined: true, cast: false });
     expect(reduce(initialState, events[0]!).state.cred).toBe('prepared');
 
