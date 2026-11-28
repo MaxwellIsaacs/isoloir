@@ -5,7 +5,7 @@ import { LIMITS } from './limits';
 const RELY = [
   {
     claim: 'Ballots are encrypted until the poll closes.',
-    how: 'Each ballot is sealed in your browser, so nobody can see a running tally.',
+    how: 'Each ballot is sealed in your browser. In the default mode nobody can see a running tally.',
     href: '/how#seal',
     link: 'How ballots are sealed',
   },

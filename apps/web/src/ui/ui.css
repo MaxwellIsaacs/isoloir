@@ -59,7 +59,9 @@
 .shell__nav a {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  /* A short word like "log" is narrower than its 44 px target. Centred, it sat apart from the
+     comma before it; the spare width goes after the word instead. */
+  justify-content: flex-start;
   min-height: var(--touch-min);
   min-width: var(--touch-min);
   text-decoration: none;
