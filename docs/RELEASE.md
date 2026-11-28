@@ -63,7 +63,7 @@ Measured on 2026-11-27 on the Arch laptop that ran the release pass (Intel i5-83
 - Vote page first load, compressed, before the prover is requested: 137953 bytes of a 153600 byte budget.
 - How page: 111821 bytes, honest page: 87566 bytes, each of a 122880 byte budget.
 - The release story (`e2e/10.a-release.spec.ts`, five people voting on phones, an unattended invite poll with a deadline, every route in both projects) passed in both projects in 7.7 minutes.
-- Test counts: 338 unit and integration tests (Vitest), 357 browser test runs over 22 Playwright spec files in two projects, 33 task gates.
+- Test counts: 349 unit and integration tests in 59 files (Vitest), 357 browser test runs over 22 Playwright spec files in two projects, 33 task gates.
 
 ## Known limits
 

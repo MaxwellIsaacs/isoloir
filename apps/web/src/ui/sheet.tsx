@@ -16,6 +16,8 @@ export interface SheetProps {
 export function Sheet(props: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
+  // True between our own dialog.close() and the close event it queues.
+  const selfClosed = useRef(false);
   const titleId = useId();
   useEffect(() => {
     const dialog = ref.current;
@@ -24,6 +26,7 @@ export function Sheet(props: SheetProps) {
       opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       dialog.showModal();
     } else if (!props.open && dialog.open) {
+      selfClosed.current = true;
       dialog.close();
     }
   }, [props.open]);
@@ -37,8 +40,17 @@ export function Sheet(props: SheetProps) {
         props.onClose();
       }}
       onClose={() => {
-        opener.current?.focus();
-        if (props.open) props.onClose();
+        // The close event is queued as a task, so it can arrive after the sheet was asked to open
+        // again. A close we started ourselves already matches the state and must not call onClose,
+        // or a quick reopen would be shut at once. A close the browser made on its own does.
+        const ours = selfClosed.current;
+        selfClosed.current = false;
+        const dialog = ref.current;
+        // The browser has normally put focus back on the opener already. Only step in if focus was
+        // lost, so a late event never pulls focus away from where the person moved it.
+        const active = document.activeElement;
+        if (dialog && !dialog.open && (!active || active === document.body || dialog.contains(active))) opener.current?.focus();
+        if (!ours && props.open) props.onClose();
       }}
       onClick={(e) => {
         if (e.target === e.currentTarget) props.onClose();
