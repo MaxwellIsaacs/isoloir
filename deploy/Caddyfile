@@ -1,6 +1,6 @@
 # Sealed: Caddy site block template. On the homelab each app runs its own Caddy as a user unit,
 # and the Cloudflare tunnel points at that Caddy over plain HTTP on loopback, so the site address
-# is http://127.0.0.1:8835 (TLS ends at Cloudflare). Run it on its own with
+# is http://127.0.0.1:8838 (TLS ends at Cloudflare). Run it on its own with
 #   caddy run --config deploy/Caddyfile --adapter caddyfile
 # or paste the site block into another Caddyfile.
 #
@@ -23,7 +23,8 @@
 	}
 }
 
-http://127.0.0.1:8835 {
+http://:8838 {
+	bind 127.0.0.1
 	# No `log` directive: Caddy writes no access log for this site.
 
 	@compressible {
@@ -45,7 +46,7 @@ http://127.0.0.1:8835 {
 		}
 	}
 
-	reverse_proxy 127.0.0.1:8830 {
+	reverse_proxy 127.0.0.1:8837 {
 		header_up X-Forwarded-For {client_ip}
 		# Write server-sent events to the client as soon as they arrive.
 		flush_interval -1
