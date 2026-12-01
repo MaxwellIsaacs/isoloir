@@ -147,3 +147,7 @@ touched by this build; retiring them is described in [deploy/README.md](deploy/R
 - [deploy/README.md](deploy/README.md): self-hosting with a systemd user unit and Caddy.
 - [packages/server/src/security/README.md](packages/server/src/security/README.md): the security
   regression suite and its mapping to the review.
+
+## License
+
+[AGPL-3.0](LICENSE). If you run a modified Sealed as a service, you must publish your changes.
