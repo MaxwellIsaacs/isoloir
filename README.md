@@ -1,12 +1,45 @@
 # Sealed
 
-Sealed is a trust-the-organiser anonymous poll with a tamper-evident log: one operator runs the
-server, each ballot carries a zero-knowledge proof that it came from someone on the poll's roll,
-once, without saying who, and anyone can download the whole log with every proof and recount it.
-It is not a blockchain, and it does not protect against a voter who wants to show how they voted,
-against a server that correlates requests by network address, or against a server that shows two
-people two different logs, which is why [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) and the `/honest`
-page say so in plain words.
+**Anonymous polls you can check.** Type a question, share a link, people vote with one tap. No accounts, no wallet, no email.
+
+**Live demo: [sealed.maxisaacs.com](https://sealed.maxisaacs.com)**
+
+<p align="center">
+  <img src="docs/shots/home.desktop.png" width="62%" alt="Create a poll">
+  <img src="docs/shots/vote-ready.phone.png" width="22%" alt="Voting on a phone">
+</p>
+
+Every ballot carries a zero-knowledge proof that it came from someone on the poll's roll, exactly once, without saying who. Ballots stay encrypted until the poll closes, so nobody sees a running tally, not even the server in the default mode. Everything that happens to a poll goes into a hash-chained log that the server signs. Anyone can download the whole log with every proof and recount the poll themselves, in the browser or with an offline CLI.
+
+<p align="center">
+  <img src="docs/shots/results-ranked.desktop.png" width="49%" alt="Ranked-choice results with the signed result">
+  <img src="docs/shots/verify-passed.desktop.png" width="41%" alt="Recounting a poll in the browser">
+</p>
+
+## How it works
+
+- **Membership proof.** Joining a poll adds a Pedersen commitment to a depth-16 Merkle tree (the roll). A ballot proves, in a 35-line [Noir circuit](circuits/sealed_ballot/src/main.nr), knowledge of a secret whose commitment is in the tree, plus a nullifier bound to the poll so a second vote is rejected. Semaphore-style, proved with UltraHonk via `@aztec/bb.js` right in the voter's browser.
+- **Sealed ballots.** The choice is encrypted to the poll's X25519 seal key (ephemeral X25519 + XChaCha20-Poly1305). The organiser's browser holds the seal key and releases it at close.
+- **Tamper-evident log.** Polls, joins, ballots and the close are appended to a hash chain. The server signs the head with an Ed25519 key published at `/.well-known/sealed-key.json`. Voters get a signed receipt and can later confirm their ballot is in the log.
+- **Recount anywhere.** `/p/<id>/verify` reruns every check client side: chain, signatures, proofs, nullifiers, decryption, tally. The same code ships as a CLI (below).
+- **Poll types.** One choice, several choices (with an optional cap), and ranked choice (instant runoff). Link polls (one vote per browser) or invite polls (one vote per invite).
+
+Wire format: [docs/PROTOCOL.md](docs/PROTOCOL.md).
+
+## What it does not protect against
+
+Sealed is a trust-the-organiser poll with a tamper-evident log. It is not a blockchain. In plain words, also on the [/honest](https://sealed.maxisaacs.com/honest) page:
+
+- No coercion resistance. A voter can show someone how they voted.
+- A link poll is one vote per browser, not one vote per person. Use invites when that matters.
+- The server could correlate the join request and the ballot request by network address and timing. It does not store addresses, but it cannot prove that.
+- A dishonest server could show different logs to different people. Signed heads and receipts make that detectable only if people compare them. There is no outside witness yet.
+
+Full analysis with a test per claim: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
+
+## Stack
+
+TypeScript end to end: Noir + `@aztec/bb.js` for proofs, Hono and `node:sqlite` on the server, Preact + Vite in the browser, Playwright for e2e. One proving library is shared by the browser, the server and the recount tool. Fonts are self-hosted and no page talks to another origin.
 
 ## Quick start (about 60 seconds after the first `npm ci`)
 
@@ -49,7 +82,7 @@ The recount tool checks a bundle without trusting the server:
 
 ```
 node packages/recount/dist/cli.js fixtures/bundles/single-5.json
-node packages/recount/dist/cli.js https://sealed.example.com/p/<poll id>
+node packages/recount/dist/cli.js https://sealed.maxisaacs.com/p/<poll id>
 node packages/recount/dist/cli.js --version      # the circuit hashes this tool accepts
 ```
 
@@ -80,7 +113,7 @@ code runs in the browser at `/p/<id>/verify`. Fixture bundles that must fail, an
 | `docs/` | The specification and the documents listed below. |
 | `design/`, `legacy/` | Read-only reference: design tokens and the review of the old voterchain. |
 
-## Where the design comes from
+## Design
 
 The look is that of [maxisaacs.com](https://maxisaacs.com): the paper and ink colours, the one
 purple accent, Newsreader for the big statements, Hanken Grotesk for headings, Source Sans 3 for
@@ -91,7 +124,7 @@ no page makes a request to any other origin.
 
 ## The old voterchain
 
-This repository replaces `voterchain`, the Rust and React prototype reviewed in
+This repository replaces `voterchain`, the Rust and React prototype (kept on the [`voterchain`](https://github.com/MaxwellIsaacs/sealed/tree/voterchain) branch) reviewed in
 [legacy/REVIEW.md](legacy/REVIEW.md). That service was found running with its proof verifier
 stubbed out (it accepted any proof), with a 17-bit passphrase as its only gate, with the choice sent
 in the clear, with a live tally, with no receipts, no published proofs, no source control and a
@@ -111,6 +144,6 @@ touched by this build; retiring them is described in [deploy/README.md](deploy/R
 - [docs/OPERATIONS.md](docs/OPERATIONS.md): configuration, backups, the proxy, logs, upgrades, rate
   limits, and what to do when something fails.
 - [docs/toolchain-spike.md](docs/toolchain-spike.md): measured facts about the toolchain.
-- [deploy/README.md](deploy/README.md): install steps for the homelab.
+- [deploy/README.md](deploy/README.md): self-hosting with a systemd user unit and Caddy.
 - [packages/server/src/security/README.md](packages/server/src/security/README.md): the security
   regression suite and its mapping to the review.
