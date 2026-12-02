@@ -36,12 +36,12 @@ const RELY = [
 ];
 
 export default function Route() {
-  useDocumentTitle('What Sealed protects, and what it does not');
+  useDocumentTitle('What Isoloir protects, and what it does not');
   return (
     <div class="honest">
-      <PageHead label="Honest page" title="What Sealed protects, and what it does not">
-        Sealed is a poll where you trust the organiser to run it, where the organiser does not get to know who said what, and where a log
-        makes tampering evident. Sealed is not a blockchain and does not need one.
+      <PageHead label="Honest page" title="What Isoloir protects, and what it does not">
+        Isoloir is a poll where you trust the organiser to run it, where the organiser does not get to know who said what, and where a log
+        makes tampering evident. Isoloir is not a blockchain and does not need one.
       </PageHead>
 
       <Prose>
@@ -74,7 +74,7 @@ export default function Route() {
           log and recomputes every proof and the tally on your own machine.
         </p>
         <Notice tone="warn" title="If in doubt">
-          <p>Do not use Sealed where a wrong assumption could harm someone.</p>
+          <p>Do not use Isoloir where a wrong assumption could harm someone.</p>
         </Notice>
       </Prose>
     </div>

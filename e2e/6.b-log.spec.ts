@@ -18,7 +18,7 @@ test('6.b the server key shown equals the well known key', async ({ page, logSer
   await expect(page.getByText(key.key_id).first()).toBeAttached();
   await expect(page.getByText('Pin this key')).toBeVisible();
   await expect(page.getByText('--key').first()).toBeVisible();
-  await expect(page.getByRole('link', { name: /Sealed does not protect/ })).toHaveAttribute('href', '/honest');
+  await expect(page.getByRole('link', { name: /Isoloir does not protect/ })).toHaveAttribute('href', '/honest');
 });
 
 test('6.b creating a poll adds a head entry that appears after refresh', async ({ page, logServer }) => {

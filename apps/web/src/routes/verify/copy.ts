@@ -21,7 +21,7 @@ export const STEP_ORDER: readonly StepId[] = [
 ];
 
 export const STEP_LABELS: Record<StepId, string> = {
-  format: 'The file is a Sealed bundle',
+  format: 'The file is an Isoloir bundle',
   chain: 'No entry in the log was changed or removed',
   checkpoint: 'The server signed the log as it stands',
   structure: 'The entries follow the rules, in order',
@@ -93,7 +93,7 @@ export const copy = {
   limitsHeading: 'What a pass does not prove',
   limits:
     'A pass shows that the log is intact, that every ballot has a valid proof and that the count is right. It does not show that the people on the roll are the people you meant to invite, or that nobody was watching while they voted.',
-  honest: 'Read what Sealed cannot do',
+  honest: 'Read what Isoloir cannot do',
 
   bigTitle: (ballots: number, time: string) => `${nf(ballots)} ballots will take roughly ${time} on this device.`,
   bigBody: 'The command line tool does the same recount and is usually faster. Run it from a clone of the code:',

@@ -286,7 +286,7 @@ test('8.b the header matches the site pattern: wordmark left, comma separated lo
   await page.getByRole('heading', { level: 1 }).waitFor();
   const head = page.locator('header.shell__head');
   expect(await head.evaluate((el) => getComputedStyle(el).position)).toBe('sticky');
-  const mark = head.getByRole('link', { name: 'Sealed', exact: true });
+  const mark = head.getByRole('link', { name: 'Isoloir', exact: true });
   const nav = head.getByRole('navigation', { name: 'Main' });
   const items = nav.getByRole('listitem');
   const texts = await items.allInnerTexts();

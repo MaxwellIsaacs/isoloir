@@ -109,7 +109,7 @@ export function buildSvg({ lines, label }: SvgInput): string {
     `<text x="${LEFT}" y="110" font-family="${LABEL_FONT}" font-size="26" font-weight="600" letter-spacing="5" fill="${INK}">${escapeXml(label)}</text>` +
     `<rect x="${LEFT}" y="140" width="96" height="6" fill="${ACCENT}"/>` +
     text +
-    `<text x="${LEFT}" y="585" font-family="${QUESTION_FONT}" font-size="44" font-weight="700" fill="${INK}">Sealed</text>` +
+    `<text x="${LEFT}" y="585" font-family="${QUESTION_FONT}" font-size="44" font-weight="700" fill="${INK}">Isoloir</text>` +
     `</svg>`
   );
 }

@@ -16,7 +16,7 @@ import { makePollDef } from '@sealed/protocol/testing';
 import { createApp } from './app.js';
 import { closeSharedVerifier, createTestPoll, makeTestCtx, type TestCtx } from './testing/harness.js';
 
-const INDEX = `<!doctype html><html lang="en"><head><meta charset="utf-8" /><meta name="description" content="old" /><title>Sealed</title></head><body><div id="app"></div><script type="module" src="/assets/app.js"></script></body></html>`;
+const INDEX = `<!doctype html><html lang="en"><head><meta charset="utf-8" /><meta name="description" content="old" /><title>Isoloir</title></head><body><div id="app"></div><script type="module" src="/assets/app.js"></script></body></html>`;
 
 let base: string;
 let web: string;
@@ -141,7 +141,7 @@ describe('static shell', () => {
       expect(text).not.toContain('noindex');
       expect(text).toContain('content="https://sealed.example/og/site.png"');
     }
-    expect((await get(app, '/honest')).text).toContain('<title>What Sealed does and does not protect</title>');
+    expect((await get(app, '/honest')).text).toContain('<title>What Isoloir does and does not protect</title>');
   });
 
   it('an unknown poll page is the app shell with generic meta and noindex', async () => {
@@ -150,7 +150,7 @@ describe('static shell', () => {
       expect(res.status).toBe(200);
       expect(res.headers.get('content-type')).toContain('text/html');
       expect(text).toContain('<div id="app"></div>');
-      expect(text).toContain('<title>Sealed</title>');
+      expect(text).toContain('<title>Isoloir</title>');
       expect(text).toContain('name="robots" content="noindex"');
     }
   });

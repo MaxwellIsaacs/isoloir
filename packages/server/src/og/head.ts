@@ -31,7 +31,7 @@ export function headBlock(m: HeadMeta): string {
   const tags = [
     `<title>${t}</title>`,
     `<meta name="description" content="${d}" />`,
-    `<meta property="og:site_name" content="Sealed" />`,
+    `<meta property="og:site_name" content="Isoloir" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:title" content="${t}" />`,
     `<meta property="og:description" content="${d}" />`,

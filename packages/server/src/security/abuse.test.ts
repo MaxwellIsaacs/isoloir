@@ -27,7 +27,7 @@ const client = (): Record<string, string> => ({ 'x-forwarded-for': `198.51.100.$
 beforeAll(async () => {
   webDir = tmpDir('sealed-web-');
   mkdirSync(webDir, { recursive: true });
-  writeFileSync(join(webDir, 'index.html'), '<!doctype html><html><head><title>Sealed</title></head><body><div id="app"></div></body></html>');
+  writeFileSync(join(webDir, 'index.html'), '<!doctype html><html><head><title>Isoloir</title></head><body><div id="app"></div></body></html>');
   // Default limits on purpose: these tests are about the limits.
   server = await spawnServer({ env: { SEALED_TRUST_PROXY: '1', SEALED_WEB_DIR: webDir } });
 }, 120000);

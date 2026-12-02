@@ -97,10 +97,10 @@ async function pageFor(ctx: Ctx, pathname: string): Promise<Page> {
   const id = m[1] as string;
   const sub = m[2];
   if (sub === 'manage') {
-    return { meta: { title: 'Manage a Sealed poll', description: 'A private page for the person who made the poll.', noindex: true }, image: 'site' };
+    return { meta: { title: 'Manage an Isoloir poll', description: 'A private page for the person who made the poll.', noindex: true }, image: 'site' };
   }
   if (sub === 'verify') {
-    return { meta: { title: 'Check a Sealed receipt', description: 'Check that a ballot is in the log, or recount the poll.', noindex: true }, image: 'site' };
+    return { meta: { title: 'Check an Isoloir receipt', description: 'Check that a ballot is in the log, or recount the poll.', noindex: true }, image: 'site' };
   }
   const view = isPollId(id) ? ctx.ledger.poll(id) : null;
   if (!view) return { meta: { ...GENERIC_META, noindex: true }, image: 'site' };
@@ -109,7 +109,7 @@ async function pageFor(ctx: Ctx, pathname: string): Promise<Page> {
     return { meta: { title: truncate(`Results: ${question}`, 90), description: await resultsSentence(ctx, view), noindex: true }, image: 'poll', pollId: id };
   }
   return {
-    meta: { title: question || 'Sealed poll', description: resultsOpen(view) ? POLL_DESCRIPTION_OPEN : POLL_DESCRIPTION_SEALED, noindex: true },
+    meta: { title: question || 'Isoloir poll', description: resultsOpen(view) ? POLL_DESCRIPTION_OPEN : POLL_DESCRIPTION_SEALED, noindex: true },
     image: 'poll',
     pollId: id,
   };

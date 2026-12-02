@@ -35,7 +35,7 @@ test('3.g all six steps exist with their fixed ids and can be reached by hash li
     await open(page, `#${id}`);
     await expect(page.locator(`section#${id} [data-step-heading]`), id).toBeInViewport();
   }
-  await expect(page.locator('main a[href="/honest"]')).toContainText('This is what Sealed protects. Here is what it does not.');
+  await expect(page.locator('main a[href="/honest"]')).toContainText('This is what Isoloir protects. Here is what it does not.');
 });
 
 test('3.g making a secret shows a commitment and highlights a leaf', async ({ page }) => {

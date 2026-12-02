@@ -9,7 +9,7 @@ export const LIMITS: Limit[] = [
   {
     id: 'coercion',
     title: 'A voter can show someone how they voted',
-    body: 'Sealed has no coercion resistance. A voter can reveal their choice, and a receipt plus a ballot secret can be used to prove it. If anyone might be pressured to prove their vote, do not run that poll here.',
+    body: 'Isoloir has no coercion resistance. A voter can reveal their choice, and a receipt plus a ballot secret can be used to prove it. If anyone might be pressured to prove their vote, do not run that poll here.',
   },
   {
     id: 'per_browser',
@@ -19,7 +19,7 @@ export const LIMITS: Limit[] = [
   {
     id: 'network_correlation',
     title: 'The server could link a join to a ballot by address and timing',
-    body: 'The request that joins the roll and the request that casts a ballot both pass through the server. A dishonest server could match them by network address and timing, even though Sealed does not store addresses. If that matters to you, vote from a different network than you joined from, and wait between the two steps.',
+    body: 'The request that joins the roll and the request that casts a ballot both pass through the server. A dishonest server could match them by network address and timing, even though Isoloir does not store addresses. If that matters to you, vote from a different network than you joined from, and wait between the two steps.',
   },
   {
     id: 'split_view',
@@ -29,7 +29,7 @@ export const LIMITS: Limit[] = [
   {
     id: 'organiser_controls_roll',
     title: 'The organiser chooses who gets a link',
-    body: 'Sealed proves that a ballot came from someone on the roll. It cannot tell you whether the right people are on the roll. If the roll matters, ask the organiser how they chose it, and ask for the roll to be shared before voting opens.',
+    body: 'Isoloir proves that a ballot came from someone on the roll. It cannot tell you whether the right people are on the roll. If the roll matters, ask the organiser how they chose it, and ask for the roll to be shared before voting opens.',
   },
   {
     id: 'server_held_key',
@@ -39,7 +39,7 @@ export const LIMITS: Limit[] = [
   {
     id: 'browser_storage',
     title: 'Your ballot secret lives in this browser',
-    body: 'Sealed keeps your ballot secret in the storage of the browser you voted from. If you clear site data, you cannot change your vote and you cannot prove that your receipt is yours. Save your receipt somewhere else before you close the tab.',
+    body: 'Isoloir keeps your ballot secret in the storage of the browser you voted from. If you clear site data, you cannot change your vote and you cannot prove that your receipt is yours. Save your receipt somewhere else before you close the tab.',
   },
   {
     id: 'public_order',

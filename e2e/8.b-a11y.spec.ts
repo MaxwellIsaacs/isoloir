@@ -155,7 +155,7 @@ test('8.b focus is never lost: after every route change and dialog close focus l
       // Main itself, or the first field of a form page such as /new that takes focus on arrival.
       await expect.poll(where).toMatchObject({ inMain: true });
     }
-    await page.getByRole('link', { name: 'Sealed', exact: true }).focus();
+    await page.getByRole('link', { name: 'Isoloir', exact: true }).focus();
     await page.keyboard.press('Enter');
     await page.waitForURL((u) => u.pathname === '/');
     await expect.poll(where).toMatchObject({ inMain: true });

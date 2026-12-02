@@ -87,7 +87,7 @@ export function Shell(props: ShellProps) {
       <header class="shell__head">
         <div class="container shell__bar">
           <a class="shell__mark" href="/">
-            Sealed
+            Isoloir
           </a>
           <nav aria-label="Main">
             <ul class="shell__nav">

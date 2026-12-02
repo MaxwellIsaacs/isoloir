@@ -2,7 +2,7 @@
 export const TITLE = 'How a ballot stays sealed';
 
 export const LEDE =
-  'Watch one ballot go through Sealed, in this browser, with real values. Nothing here is a canned string and nothing leaves this page.';
+  'Watch one ballot go through Isoloir, in this browser, with real values. Nothing here is a canned string and nothing leaves this page.';
 
 export const MODEL_NOTE =
   'This page runs a small model of the protocol: a roll of eight voters, a tree three levels deep. It uses SHA-256 where the real system uses Pedersen, so that it runs here in plain code without a prover. The sealing step uses the real X25519 and XChaCha20 ciphers.';
@@ -108,6 +108,6 @@ export const RECOUNT = {
 };
 
 export const CLOSING = {
-  lead: 'This is what Sealed protects. Here is what it does not.',
-  link: 'What Sealed does not do',
+  lead: 'This is what Isoloir protects. Here is what it does not.',
+  link: 'What Isoloir does not do',
 };

@@ -6,7 +6,7 @@ export const copy = {
   intro:
     'Every poll has an append-only log. The server signs the head of each log. This page shows the server key and the heads it has signed, so anyone holding an older receipt can see whether history was rewritten.',
   noWitness: 'There is no outside witness yet. Comparing receipts is what makes tampering visible.',
-  honestLink: 'What Sealed does not protect',
+  honestLink: 'What Isoloir does not protect',
 
   keyHeading: 'Server key',
   keyId: 'Key id',

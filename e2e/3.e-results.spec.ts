@@ -139,7 +139,7 @@ test('3.e an unsealed single choice poll states the winner in a sentence and dra
   await expect(page.locator('[data-question="0"] .bar__figures').first()).toContainText('3 of 6');
   await expect(page.locator('[data-question="0"] .bar__figures').first()).toContainText('50%');
   await expect(page.locator('[data-bars]')).toHaveAttribute('aria-hidden', 'true');
-  await expect(page).toHaveTitle('Where shall we eat? · Sealed');
+  await expect(page).toHaveTitle('Where shall we eat? · Isoloir');
   await expect(page.locator('[data-turnout]')).toContainText('6 ballots from 8 people on the roll.');
 });
 

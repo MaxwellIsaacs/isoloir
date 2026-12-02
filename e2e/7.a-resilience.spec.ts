@@ -141,7 +141,7 @@ test('7.a share previews: the poll page html carries the question and the og ima
   const unknown = await fetch(`${baseURL}/p/aaaaaaaaaaaaaaaa`);
   expect(unknown.headers.get('content-type')).toContain('text/html');
   const plain = await unknown.text();
-  expect(plain).toContain('<meta property="og:title" content="Sealed"');
+  expect(plain).toContain('<meta property="og:title" content="Isoloir"');
   expect(plain).toContain('/og/site.png');
 });
 
@@ -171,7 +171,7 @@ test('7.a every page of the site is reachable from the header or footer and has 
       await expect(page).toHaveURL(`${baseURL}${href}`);
       await oneH1(href);
     }
-    await header.getByRole('link', { name: 'Sealed' }).click();
+    await header.getByRole('link', { name: 'Isoloir' }).click();
     await expect(page).toHaveURL(`${baseURL}/`);
 
     // From a poll the organiser reaches the ballot, the results and the check page by links.
@@ -190,7 +190,7 @@ test('7.a every page of the site is reachable from the header or footer and has 
     // The server answers an unknown path with the app and a 404. Chromium may log that status, and nothing else may be logged.
     const notFound = 'console.error: Failed to load resource: the server responded with a status of 404 (Not Found)';
     person.problems.splice(0, person.problems.length, ...person.problems.filter((p) => p !== notFound));
-    await expect(header.getByRole('link', { name: 'Sealed' })).toBeVisible();
+    await expect(header.getByRole('link', { name: 'Isoloir' })).toBeVisible();
     expectQuiet(person);
   } finally {
     await person.close();

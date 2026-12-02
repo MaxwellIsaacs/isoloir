@@ -1,8 +1,8 @@
 import { useEffect } from 'preact/hooks';
 
-const SITE = 'Sealed';
+const SITE = 'Isoloir';
 
-/** Sets the document title to "<title> · Sealed" (just "Sealed" when empty) while the caller is mounted. */
+/** Sets the document title to "<title> · Isoloir" (just "Isoloir" when empty) while the caller is mounted. */
 export function useDocumentTitle(title: string | null | undefined): void {
   useEffect(() => {
     document.title = title ? `${title} · ${SITE}` : SITE;

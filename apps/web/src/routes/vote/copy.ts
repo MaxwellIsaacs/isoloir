@@ -46,7 +46,7 @@ export const copy = {
   /** Terminal states: a title, a sentence, and a way forward. */
   phases: {
     closed: { title: 'This poll is closed.', body: 'It no longer takes ballots.', action: 'See the results', to: 'results' },
-    not_found: { title: 'We cannot find this poll.', body: 'Check the link you were sent.', action: 'Go to Sealed', to: 'home' },
+    not_found: { title: 'We cannot find this poll.', body: 'Check the link you were sent.', action: 'Go to Isoloir', to: 'home' },
     roll_full: {
       title: 'This poll has all the voters it can hold.',
       body: 'The organiser set a limit and it has been reached.',
@@ -68,7 +68,7 @@ export const copy = {
     },
     storage: {
       title: 'This browser is blocking site storage.',
-      body: 'Sealed keeps your voting key in this browser. Allow site data, or open the link in another browser.',
+      body: 'Isoloir keeps your voting key in this browser. Allow site data, or open the link in another browser.',
       action: '',
       to: 'none',
     },

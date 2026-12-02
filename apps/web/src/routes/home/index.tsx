@@ -70,7 +70,7 @@ export default function Route() {
         <CreateForm />
       </div>
 
-      <ul class="home__claims" aria-label="What Sealed promises">
+      <ul class="home__claims" aria-label="What Isoloir promises">
         {copy.claims.map((c) => (
           <li key={c.label}>
             <span class="label">{c.label}</span>

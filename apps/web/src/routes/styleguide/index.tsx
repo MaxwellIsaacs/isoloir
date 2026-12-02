@@ -80,7 +80,7 @@ export default function Route() {
       <section class="sg__section" data-sg="tokens-type">
         <h2 class="heading sg__title">Type tokens</h2>
         <div class="sg__fonts">
-          <p class="display">Sealed</p>
+          <p class="display">Isoloir</p>
           <p class="heading-lg">Heading large</p>
           <p class="heading">Heading</p>
           <p class="statement">One line, said plainly.</p>

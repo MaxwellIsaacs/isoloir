@@ -6,11 +6,11 @@ const LIMIT_IDS = ['coercion', 'per_browser', 'network_correlation', 'split_view
 test('3.f the page says it is not a blockchain and never claims to be one', async ({ page }) => {
   await page.goto('/honest');
   const text = await page.locator('main').innerText();
-  expect(text).toContain('Sealed is not a blockchain and does not need one.');
+  expect(text).toContain('Isoloir is not a blockchain and does not need one.');
   const sentences = text.split(/(?<=[.!?])\s+/).filter((s) => /blockchain/i.test(s));
   expect(sentences.length).toBeGreaterThan(0);
   for (const s of sentences) expect(s).toMatch(/not a blockchain/i);
-  await expect(page).toHaveTitle(/What Sealed protects, and what it does not/);
+  await expect(page).toHaveTitle(/What Isoloir protects, and what it does not/);
 });
 
 test('3.f every limit is rendered with a heading and at least two sentences', async ({ page }) => {
@@ -36,7 +36,7 @@ test('3.f links to how, log and each how anchor are present', async ({ page }) =
 test('3.f reading order: one h1, headings in order, landmarks present', async ({ page }) => {
   await page.goto('/honest');
   await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.locator('h1')).toHaveText('What Sealed protects, and what it does not');
+  await expect(page.locator('h1')).toHaveText('What Isoloir protects, and what it does not');
   const levels = await page.locator('main h1, main h2, main h3').evaluateAll((els) => els.map((e) => Number(e.tagName[1])));
   expect(levels[0]).toBe(1);
   for (let i = 1; i < levels.length; i++) expect(levels[i]! - levels[i - 1]!, `heading ${i}`).toBeLessThanOrEqual(1);

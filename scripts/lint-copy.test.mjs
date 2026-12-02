@@ -27,7 +27,7 @@ describe('lint-copy rules', () => {
   });
   it('blockchain: fails alone, passes in "not a blockchain"', () => {
     expect(checkText('Built on a blockchain').length).toBe(1);
-    expect(checkText('Sealed is not a blockchain.')).toEqual([]);
+    expect(checkText('Isoloir is not a blockchain.')).toEqual([]);
   });
 });
 

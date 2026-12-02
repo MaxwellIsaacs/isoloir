@@ -50,7 +50,7 @@ export function checkText(text, opts = {}) {
   for (const word of BANNED_WORDS) {
     if (new RegExp(`(^|[^\\p{L}])${word}($|[^\\p{L}])`, 'u').test(lower)) out.push(`banned word "${word}"`);
   }
-  if (/blockchain/i.test(text) && !/not a blockchain/i.test(text)) out.push('"blockchain" outside the sentence that says Sealed is not one');
+  if (/blockchain/i.test(text) && !/not a blockchain/i.test(text)) out.push('"blockchain" outside the sentence that says Isoloir is not one');
   return out;
 }
 
