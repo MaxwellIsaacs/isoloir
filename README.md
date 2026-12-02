@@ -1,6 +1,8 @@
-# Sealed
+# Isoloir
 
 **Anonymous polls you can check.** Type a question, share a link, people vote with one tap. No accounts, no wallet, no email.
+
+An *isoloir* is the curtained voting booth France made mandatory in 1913: nobody sees your choice, everyone can check the count. (The app was called Sealed until December 2026, and it still runs at the old address.)
 
 **Live demo: [sealed.maxisaacs.com](https://sealed.maxisaacs.com)**
 
@@ -28,7 +30,7 @@ Wire format: [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 ## What it does not protect against
 
-Sealed is a trust-the-organiser poll with a tamper-evident log. It is not a blockchain. In plain words, also on the [/honest](https://sealed.maxisaacs.com/honest) page:
+Isoloir is a trust-the-organiser poll with a tamper-evident log. It is not a blockchain. In plain words, also on the [/honest](https://sealed.maxisaacs.com/honest) page:
 
 - No coercion resistance. A voter can show someone how they voted.
 - A link poll is one vote per browser, not one vote per person. Use invites when that matters.
@@ -124,11 +126,11 @@ no page makes a request to any other origin.
 
 ## The old voterchain
 
-This repository replaces `voterchain`, the Rust and React prototype (kept on the [`voterchain`](https://github.com/MaxwellIsaacs/sealed/tree/voterchain) branch) reviewed in
+This repository replaces `voterchain`, the Rust and React prototype (kept on the [`voterchain`](https://github.com/MaxwellIsaacs/isoloir/tree/voterchain) branch) reviewed in
 [legacy/REVIEW.md](legacy/REVIEW.md). That service was found running with its proof verifier
 stubbed out (it accepted any proof), with a 17-bit passphrase as its only gate, with the choice sent
 in the clear, with a live tally, with no receipts, no published proofs, no source control and a
-deleted binary. Sealed is a rebuild from scratch in TypeScript with one proving library in the
+deleted binary. Isoloir is a rebuild from scratch in TypeScript with one proving library in the
 browser, the server and the recount tool. Every finding of that review is mapped to a fix, a
 mitigation or an accepted limit, each with a test, in
 [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) section 11. The old service and its units were not
@@ -150,4 +152,4 @@ touched by this build; retiring them is described in [deploy/README.md](deploy/R
 
 ## License
 
-[AGPL-3.0](LICENSE). If you run a modified Sealed as a service, you must publish your changes.
+[AGPL-3.0](LICENSE). If you run a modified Isoloir as a service, you must publish your changes.
