@@ -2,9 +2,9 @@
 
 **Anonymous polls you can check.** Type a question, share a link, people vote with one tap. No accounts, no wallet, no email.
 
-An *isoloir* is the curtained voting booth France made mandatory in 1913: nobody sees your choice, everyone can check the count. (The app was called Sealed until December 2026, and it still runs at the old address.)
+An *isoloir* is the curtained voting booth France made mandatory in 1913: nobody sees your choice, everyone can check the count. (The app was called Sealed until December 2026. Old sealed.maxisaacs.com links still work.)
 
-**Live demo: [sealed.maxisaacs.com](https://sealed.maxisaacs.com)**
+**Live demo: [isoloir.maxisaacs.com](https://isoloir.maxisaacs.com)**
 
 <p align="center">
   <img src="docs/shots/home.desktop.png" width="62%" alt="Create a poll">
@@ -30,7 +30,7 @@ Wire format: [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 ## What it does not protect against
 
-Isoloir is a trust-the-organiser poll with a tamper-evident log. It is not a blockchain. In plain words, also on the [/honest](https://sealed.maxisaacs.com/honest) page:
+Isoloir is a trust-the-organiser poll with a tamper-evident log. It is not a blockchain. In plain words, also on the [/honest](https://isoloir.maxisaacs.com/honest) page:
 
 - No coercion resistance. A voter can show someone how they voted.
 - A link poll is one vote per browser, not one vote per person. Use invites when that matters.
@@ -84,7 +84,7 @@ The recount tool checks a bundle without trusting the server:
 
 ```
 node packages/recount/dist/cli.js fixtures/bundles/single-5.json
-node packages/recount/dist/cli.js https://sealed.maxisaacs.com/p/<poll id>
+node packages/recount/dist/cli.js https://isoloir.maxisaacs.com/p/<poll id>
 node packages/recount/dist/cli.js --version      # the circuit hashes this tool accepts
 ```
 
